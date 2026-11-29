@@ -17,12 +17,85 @@ const MEMO_ROWS: [string, number][] = [
 ];
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="mt-8 text-xl font-bold text-navy">{children}</h2>;
 
+// Week 16 · the defense deck, five slides: need → product → users → price → next step. Numbers come from the same
+// sources as the rest of the site (pricing.ts, the evidence ledger, the rule table); nothing here is new.
+const SLIDES: { n: number; title: string; body: React.ReactNode }[] = [
+  {
+    n: 1,
+    title: "The need",
+    body: (
+      <>
+        The rule that decides whether you lose money if the size fails isn’t on the checkout. I lost <b>{money(F.founderLoss.value)}</b> on
+        two discounted jackets I couldn’t return. Some items can’t go back at all, even at full price: Palacio takes no returns on
+        swimwear or underwear, and neither does Zara on underwear.
+      </>
+    ),
+  },
+  {
+    n: 2,
+    title: "The product",
+    body: (
+      <>
+        Upload a checkout screenshot. You get the <b>pesos you’d lose</b> if the size fails, in the store’s own words with the day we read them,
+        and one next step. An AI only reads the screenshot; tested rules do the math; anything unclear counts as risk, never as MX$0.{" "}
+        <Link href="/product?sample=1" className="font-semibold underline">Try the fictional sample</Link>.
+      </>
+    ),
+  },
+  {
+    n: 3,
+    title: "The users",
+    body: (
+      <>
+        A buyer on her phone about to pay for clothes online in Mexico, often in a sale with a guessed size. Evidence so far: two Week 13
+        sessions with real carts; five Buen Fin offers (1 paid, 3 said yes without paying, 1 no); a Week 15 batch where 2 of 4 opened both pieces
+        and nobody checked a cart. Attention, not demand yet.
+      </>
+    ),
+  },
+  {
+    n: 4,
+    title: "The price",
+    body: (
+      <>
+        1 full check a month free; then <b>{money(PRICE_PER_CHECK)}</b> a check ({PLANS.pack.checks} for {money(PLANS.pack.price)}) or{" "}
+        {money(PLANS.pass.price)} for {PLANS.pass.days} days. Paid by the buyer, <b>never by a store</b>. One pack sold so far; keeping three
+        stores’ rules read costs about two packs a month (estimate).
+      </>
+    ),
+  },
+  {
+    n: 5,
+    title: "The next step",
+    body: (
+      <>
+        Before the December sales: re-read Palacio’s page by hand (its rule stops counting as returnable on Dec 25 if nobody does), send the
+        next WhatsApp batch with the rule inside the message, and turn the domain’s auto-renew on. What would change the priority: two or
+        more paid packs in December, or a hosting pause during the sales.
+      </>
+    ),
+  },
+];
+
 export default function About() {
   return (
     <article className="max-w-2xl text-[15px] leading-relaxed">
       <h1 className="text-3xl font-extrabold text-navy">About Before You Pay</h1>
 
-      <H>The need</H>
+      <section id="deck" aria-label="Defense deck: five slides" className="mt-6 scroll-mt-20">
+        <p className="text-xs font-semibold uppercase text-mute">Defense deck · 5 slides · Week 16</p>
+        <ol className="mt-2 space-y-3">
+          {SLIDES.map((s) => (
+            <li key={s.n} className="rounded-2xl border border-line bg-white p-5">
+              <p className="text-xs font-bold uppercase tracking-wide text-warn">{s.n} / 5</p>
+              <h2 className="mt-1 text-xl font-bold text-navy">{s.title}</h2>
+              <p className="mt-2">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <H>The need, in full</H>
       <p className="mt-2">
         Online clothing checkouts in Mexico are built for speed: a discount code, a “last units” banner, one tap to pay. The one fact that
         would stop a bad purchase isn’t on that screen: <b>what happens to your money if the size is wrong.</b> Discounted items are often
@@ -87,6 +160,7 @@ export default function About() {
         <li>An AI model <b>only reads</b> your screenshot: items, sizes, prices, codes and any visible return wording. You can correct every field.</li>
         <li>Tested rules, not the AI, compute the money at risk from a <b>curated table of return rules</b>, each with its source and the date we checked it.</li>
         <li>If a store doesn’t say discounted items can be returned, that money counts as <b>at risk</b>. Unknown never becomes “protected.”</li>
+        <li>An item in a category the store excludes (swimwear, underwear…) is never MX$0, and a rule nobody has re-read in 30 days stops counting as returnable.</li>
         <li>Every warning ends in <b>one next step</b> you can take right now.</li>
         <li>Your screenshot is never stored. Saved checks hold only names, sizes, prices, the result and your decision, visible only to you.</li>
       </ul>
