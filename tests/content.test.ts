@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { PIECES, SERIES, finished, lintPiece, lintText, cleanStoreName, readSrc, pieceLink } from "../lib/content.ts";
 import { RETURN_RULES } from "../lib/policies.ts";
 
-const TODAY = "2026-11-22";
+const TODAY = "2026-11-29"; // Week 16: Zara re-read Nov 29
 
 test("Playbook shape: six concepts, two per series, one finished per series, three formats", () => {
   assert.equal(PIECES.length, 6);

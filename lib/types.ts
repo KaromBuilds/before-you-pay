@@ -11,6 +11,9 @@ export interface Item {
   paidPrice: number | null; // unit price actually charged, MXN
   qty: number;
   sizeHasCm?: boolean | null;
+  /** Week 16: the buyer's own answer to "is this one of the store's exceptions?".
+   * undefined = not marked (the engine matches the name); an id = marked by the buyer; null = "none of these". */
+  exception?: string | null;
 }
 
 /** What the vision reader saw. The screenshot itself is never stored. */
@@ -30,6 +33,20 @@ export type Returnable = "yes" | "no" | "unknown";
 /** advertised = the store's own words; unverified = we could not read the store's own words. Nothing is ever "verified" here. */
 export type EvidenceStatus = "advertised" | "unverified";
 
+/** Week 16: a category the store's own page excludes or conditions, e.g. Palacio's "trajes de baño".
+ * returnable "no" = the store says no returns; "unknown" = returns only under a condition a checkout can't show. */
+export interface StoreException {
+  id: string;
+  label: string; // plural, as shown to the buyer: "swimwear"
+  words: string; // the store's own words, short
+  returnable: "no" | "unknown";
+  /** For "unknown": the condition, short, as shown on the rule card ("only with its hygiene strip"). */
+  condition?: string;
+  /** Lowercase, accent-free words or phrases that identify the item by its name. */
+  terms: string[];
+  nextStep: string;
+}
+
 /** Return rule: what a store's own text says, with its source and check date. */
 export interface ReturnRule {
   store: string;
@@ -43,6 +60,9 @@ export interface ReturnRule {
   sourceUrl: string | null;
   checkedAt: string;
   note: string;
+  exceptions?: StoreException[];
+  /** When a rule is rebuilt from text, the date its exceptions were read (they come from the curated row). */
+  exceptionsCheckedAt?: string;
 }
 
 export type Level = "high" | "medium" | "info";
@@ -56,11 +76,19 @@ export interface Flag {
   nextStep: string;
 }
 
+/** Why an item got its returnable value (Week 16: every item says why). */
+export type RiskReason =
+  | { kind: "rule" } // the rule for full-price or discounted items
+  | { kind: "exception"; exception: string } // a category the store excludes or conditions
+  | { kind: "unclassified" } // the store has exceptions and we can't tell if this item is one
+  | { kind: "stale" }; // the rule said returnable, but nobody re-checked it in 30 days
+
 export interface ItemRisk {
   itemId: string;
   amount: number;
   discounted: boolean;
   returnable: Returnable;
+  reason: RiskReason;
 }
 
 export interface Result {

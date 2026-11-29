@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { analyze, BANNED } from "../lib/engine.ts";
-import { RETURN_RULES, findRule } from "../lib/policies.ts";
+import { RETURN_RULES, findRule, resolveRule, exceptionsSummary } from "../lib/policies.ts";
+import { PIECES, lintPiece } from "../lib/content.ts";
 import { DEMO_EXTRACTION } from "../lib/demo.ts";
 import type { Extraction, Item, ReturnRule } from "../lib/types.ts";
 
@@ -127,5 +128,28 @@ test("T9 every exception carries the store's words and belongs to a rule that wa
     }
     const age = (Date.parse(TODAY) - Date.parse(rule.checkedAt)) / 86_400_000;
     assert.ok(age >= 0 && age <= 30, `${rule.store} read ${rule.checkedAt}`);
+  }
+});
+
+test("T1b regression · the same zero came back through the screenshot's own return wording; it no longer does", () => {
+  // Found while fixing: resolveRule() rebuilt the rule from visible text and dropped the store's exceptions.
+  const swim = cart("El Palacio de Hierro", [item("p1", "Traje de baño completo", 1290)], {
+    returnTermsVisible: "Tienes 30 días para devoluciones",
+  });
+  const rule = resolveRule(swim.store, swim.returnTermsVisible, null, TODAY);
+  assert.match(rule.source, /visible on your screenshot/);
+  const r = analyze(swim, rule);
+  assert.equal(r.moneyAtRisk, 1290);
+  assert.match(r.flags[0].detail, /read Nov 24, 2026/, "the exception keeps the date it was read, not today");
+});
+
+test("T9b the rule desk cards show the same exceptions as the row", () => {
+  for (const id of ["zara", "palacio"]) {
+    const p = PIECES.find((x) => x.id === id)!;
+    const r = RETURN_RULES.find((x) => x.store === p.title)!;
+    const fact = p.facts.find((f) => f.label === "Exceptions")!;
+    assert.equal(fact.value, exceptionsSummary(r));
+    assert.equal(fact.tone, "risk");
+    assert.deepEqual(lintPiece(p, TODAY), []);
   }
 });
