@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type { Category, Decision, Extraction, Flag, Item, Returnable } from "@/lib/types";
-import { analyze, mxn } from "@/lib/engine";
-import { findRule, resolveRule } from "@/lib/policies";
+import type { Category, Decision, Extraction, Flag, Item, ItemRisk, Returnable, ReturnRule } from "@/lib/types";
+import { analyze, mxn, readOn } from "@/lib/engine";
+import { exceptionsSummary, findRule, resolveRule } from "@/lib/policies";
 import { mergeExtractions } from "@/lib/merge";
 import { track } from "@/lib/track";
 import { DEMO_EXTRACTION } from "@/lib/demo";
@@ -54,6 +54,20 @@ const RET: Record<Returnable, [string, string]> = {
 const Pill = ({ r }: { r: Returnable }) => (
   <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${RET[r][1]}`}>{RET[r][0]}</span>
 );
+
+/** Week 16 · every item says why it got its pill. */
+function whyText(risk: ItemRisk, rule: ReturnRule): string | null {
+  const r = risk.reason;
+  const store = rule.store.replace(/\s*\(fictional\)/, "");
+  if (r.kind === "exception") {
+    const e = rule.exceptions?.find((x) => x.id === r.exception);
+    if (!e) return null;
+    return e.returnable === "no" ? `${store} takes no returns on ${e.label}` : `${store}: ${e.label} ${e.condition ?? "only under a condition"}`;
+  }
+  if (r.kind === "unclassified") return `We can't tell if this is one of ${store}'s exceptions`;
+  if (r.kind === "stale") return `${store}'s rule hasn't been re-checked in 30+ days`;
+  return null;
+}
 
 const FLAG_STYLE: Record<Flag["level"], string> = {
   high: "border-risk bg-risk-bg",
@@ -475,6 +489,12 @@ export default function Checker() {
             {(rule.windowDays || rule.costNote) && (
               <p className="mt-2 text-sm">{rule.windowDays ? `${rule.windowDays} days. ` : ""}{rule.costNote}</p>
             )}
+            {exceptionsSummary(rule) && (
+              <p className="mt-2 rounded-lg bg-risk-bg px-3 py-2 text-sm">
+                <b className="text-risk">Exceptions:</b> {exceptionsSummary(rule)}
+                <span className="block text-xs text-mute">Read {readOn(rule.exceptionsCheckedAt ?? rule.checkedAt)}. Items in these categories never count as protected.</span>
+              </p>
+            )}
             <p className="mt-2 text-sm text-mute">{rule.note}</p>
             <p className="mt-2 text-xs text-mute">
               Source:{" "}
@@ -525,6 +545,9 @@ export default function Checker() {
                       <span className="text-mute">{risk.discounted ? "discounted" : "full price"} · {mxn(risk.amount)}</span>
                       <Pill r={risk.returnable} />
                     </div>
+                    {whyText(risk, rule) && (
+                      <p className={`mt-1 text-xs font-semibold ${risk.returnable === "no" ? "text-risk" : "text-warn"}`}>{whyText(risk, rule)}</p>
+                    )}
                     <label className="mt-2 block text-xs text-mute">
                       Item {st(`${it.id}.name`, it.name)}
                       <input value={it.name} maxLength={120} onChange={(e) => setItem(it.id, { name: e.target.value.slice(0, 120) }, "name")} className={input} />
@@ -558,11 +581,53 @@ export default function Checker() {
                         {CATS.map((c) => <option key={c}>{c}</option>)}
                       </select>
                     </label>
+                    {(rule.exceptions?.length ?? 0) > 0 && (
+                      <label className="mt-2 block text-xs text-mute">
+                        Store exception {edited.has(`${it.id}.exception`) && <span className="text-[11px] font-semibold text-navy-2">edited by you</span>}
+                        <select
+                          value={it.exception === undefined ? "" : it.exception === null ? "none" : it.exception}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setItem(it.id, { exception: v === "" ? undefined : v === "none" ? null : v }, "exception");
+                          }}
+                          className={input}
+                        >
+                          <option value="">
+                            Auto: {risk.reason.kind === "exception" && it.exception === undefined
+                              ? `${rule.exceptions!.find((x) => risk.reason.kind === "exception" && x.id === risk.reason.exception)?.label ?? "matched"} (matched by name)`
+                              : "none matched"}
+                          </option>
+                          {rule.exceptions!.map((x) => (
+                            <option key={x.id} value={x.id}>{x.label.charAt(0).toUpperCase() + x.label.slice(1)}</option>
+                          ))}
+                          <option value="none">None of these</option>
+                        </select>
+                      </label>
+                    )}
                   </div>
                 );
               })}
             </div>
-            {ex.discountCodes.length > 0 && <p className="mt-2 text-xs text-mute">Codes read: {ex.discountCodes.join(", ")}</p>}
+            {ex.discountCodes.length > 0 && (
+              <div className="mt-3 text-xs text-mute">
+                Discount codes read {edited.has("codes") && <span className="text-[11px] font-semibold text-navy-2">edited by you</span>}
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {ex.discountCodes.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2 py-0.5 font-semibold text-navy">
+                      {c}
+                      <button
+                        aria-label={`Remove code ${c}`}
+                        onClick={() => { setEx({ ...ex, discountCodes: ex.discountCodes.filter((x) => x !== c) }); touch("codes"); }}
+                        className="px-1 text-mute hover:text-risk"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-1">Remove a code only if it isn’t on your checkout.</p>
+              </div>
+            )}
             </details>
           </Card>
 
