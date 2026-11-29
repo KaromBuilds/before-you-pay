@@ -58,11 +58,20 @@ h1{{color:{NAVY};font-weight:900;font-size:84px;line-height:1.04;letter-spacing:
 .flag{{border-top:3px solid {LINE};padding:30px 0}}
 .flag .t{{font-size:46px;font-weight:800;color:{INK}}}
 .flag .d{{font-size:34px;color:{MUTE};margin-top:8px;line-height:1.3}}
+/* Week 16 · a fourth fact (the store's exceptions) must still fit 1080 x 1350 */
+.dense{{padding:64px 72px}}
+.dense h1{{font-size:74px;margin-top:30px}}
+.dense .sub{{font-size:30px;margin-top:10px}}
+.dense .rows{{margin-top:26px}}
+.dense .row{{padding:16px 0}}
+.dense .lab{{font-size:27px}}
+.dense .val{{font-size:37px;margin-top:4px}}
+.dense .next{{margin-top:28px;padding:20px 30px;font-size:33px}}
 """
 
 
-def page(w, h, body):
-    return f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS.replace('W', f'{w}px', 1).replace('H', f'{h}px', 1)}</style></head><body>{body}</body></html>"
+def page(w, h, body, cls=""):
+    return f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS.replace('W', f'{w}px', 1).replace('H', f'{h}px', 1)}</style></head><body class='{cls}'>{body}</body></html>"
 
 
 def top(series, fictional=False):
@@ -85,7 +94,8 @@ def card(p, sub):
     )
     title = "It arrived too big?" if p["series"] == "five-days" else p["title"]
     return page(1080, 1350, f"{top(p['series'], p.get('fictional'))}<h1>{e(title)}</h1><div class='sub'>{e(sub)}</div>"
-                f"<div class='rows'>{rows}</div><div class='next'>Next step: {e(p['nextStep'])}</div>")
+                f"<div class='rows'>{rows}</div><div class='next'>Next step: {e(p['nextStep'])}</div>{foot(p)}",
+                "dense" if len(p["facts"]) > 3 else "")
 
 
 def shoot(html_text, out_png, w, h, tmp):

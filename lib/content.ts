@@ -3,7 +3,7 @@
 // autopsy reads them from the engine run on the FICTIONAL sample, and every piece must pass lintPiece() before it ships
 // (tests/content.test.ts). Team 5 Week 15 Condition 4 (shadow clause): no manufactured confidence, no pressure,
 // no misleading return guarantee.
-import { RETURN_RULES } from "./policies.ts";
+import { RETURN_RULES, exceptionsSummary } from "./policies.ts";
 import { analyze, BANNED, mxn } from "./engine.ts";
 import { DEMO_EXTRACTION } from "./demo.ts";
 import type { ReturnRule } from "./types";
@@ -47,6 +47,12 @@ const discountedFact = (r: ReturnRule) =>
       ? { label: "Discounted items", value: "Final sale, in the store's own words", tone: "risk" as Tone }
       : { label: "Discounted items", value: "Returnable, in the store's own words", tone: "ok" as Tone };
 
+/** Week 16 · the categories the store's own page excludes, from the same row the checker uses. */
+const exceptionsFact = (r: ReturnRule) => {
+  const value = exceptionsSummary(r);
+  return value ? [{ label: "Exceptions", value, tone: "risk" as Tone }] : [];
+};
+
 /** S1 · a store's rule, built only from its row in RETURN_RULES. */
 export function storePiece(id: string, prefix: string, windowFrom: string, how: string, status: Piece["status"]): Piece {
   const r = rule(prefix);
@@ -64,6 +70,7 @@ export function storePiece(id: string, prefix: string, windowFrom: string, how: 
       },
       { label: "How to return", value: how, tone: "plain" },
       discountedFact(r),
+      ...exceptionsFact(r),
     ],
     nextStep: "Before paying for a sale item, check your cart.",
     source: { label: r.source, url: r.sourceUrl, checkedAt: r.checkedAt },
