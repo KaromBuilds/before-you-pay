@@ -270,6 +270,13 @@ export default function Checker() {
     [ex, pastedApplied]
   );
   const result = useMemo(() => (ex && rule ? analyze(ex, rule) : null), [ex, rule]);
+  // "What we read" opens by itself when a size or price is missing, and stays open while the buyer types it
+  // (Week 16 check 2: it used to snap shut after the first digit, because its open state was recomputed each render).
+  const needsFix = !!ex?.items.some((i) => !i.size || i.paidPrice == null);
+  const [readOpen, setReadOpen] = useState(false);
+  useEffect(() => {
+    if (needsFix) setReadOpen(true);
+  }, [needsFix]);
 
   async function save() {
     if (!ex || !result || !decision) return;
@@ -391,12 +398,17 @@ export default function Checker() {
           )}
 
           {/* Summary first: the answer must be visible right after upload (Week 10 persona-test fix). */}
-          <Card className={result.moneyAtRisk > 0 ? "border-risk" : "border-ok"}>
+          <Card className={result.moneyAtRisk > 0 ? "border-risk" : result.unpriced > 0 ? "border-warn" : "border-ok"}>
             <div className="flex items-start gap-4">
               {preview && <img src={preview} alt="Your checkout screenshot" className="h-24 w-16 shrink-0 rounded-md border border-line object-cover" />}
               <div className="min-w-0 flex-1">
-                <p className={`text-4xl font-extrabold tracking-tight ${result.moneyAtRisk > 0 ? "text-risk" : "text-ok"}`}>{mxn(result.moneyAtRisk)}</p>
+                <p className={`text-4xl font-extrabold tracking-tight ${result.moneyAtRisk > 0 ? "text-risk" : result.unpriced > 0 ? "text-warn" : "text-ok"}`}>{mxn(result.moneyAtRisk)}{result.unpriced > 0 && " +"}</p>
                 <p className="text-sm text-mute">at risk if the size fails</p>
+                {result.unpriced > 0 && (
+                  <p className="mt-1 text-sm font-semibold text-warn">
+                    Plus {result.unpriced === 1 ? "1 item" : `${result.unpriced} items`} with no price, not counted yet.
+                  </p>
+                )}
                 {result.unread > 0 && (
                   <p className="mt-1 text-sm font-semibold text-warn">So far: part of your cart wasn’t read, so the real number may be higher.</p>
                 )}
@@ -405,15 +417,17 @@ export default function Checker() {
             <dl className="mt-3 divide-y divide-line text-sm">
               {([["no", "Confirmed final sale", result.finalSale], ["unknown", "Return not confirmed", result.notConfirmed]] as const).map(([r, label, amt]) => {
                 const hit = result.perItem.filter((p) => p.returnable === r);
+                const noPrice = (id: string) => ex.items.find((i) => i.id === id)?.paidPrice == null;
                 return (
                   <div key={r} className="grid grid-cols-[1fr_auto] py-1.5">
                     <dt>{label}</dt>
-                    <dd className="font-bold">{mxn(amt)}</dd>
+                    <dd className="font-bold">{mxn(amt)}{hit.some((p) => noPrice(p.itemId)) && " +"}</dd>
                     {hit.length > 0 && (
                       <dd className="col-span-2"><ul className="mt-0.5 space-y-0.5 text-xs text-mute">
                         {hit.slice(0, 3).map((p) => (
                           <li key={p.itemId}>
                             <span className="font-semibold text-ink">{ex.items.find((i) => i.id === p.itemId)?.name || "Item"}</span> · {shortWhy(p, rule)}
+                            {noPrice(p.itemId) && <span className="font-semibold text-warn"> · no price yet</span>}
                           </li>
                         ))}
                         {hit.length > 3 && <li>+ {hit.length - 3} more below</li>}
@@ -550,7 +564,7 @@ export default function Checker() {
 
 
           <Card>
-            <details open={ex.items.some((i) => !i.size || i.paidPrice == null)}>
+            <details open={readOpen} onToggle={(e) => setReadOpen(e.currentTarget.open)}>
             <summary onClick={() => track("details_opened", { onlyOnce: true })} className="cursor-pointer font-bold text-navy">
               What we read: {ex.items.length} item{ex.items.length === 1 ? "" : "s"}{" "}
               <span className="text-sm font-normal text-mute">· tap to check or fix</span>

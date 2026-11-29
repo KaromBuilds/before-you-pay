@@ -91,6 +91,20 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
   const byRule = perItem.filter((p) => p.reason.kind === "rule");
   const store = ruleLabel(rule);
 
+  // 00. Week 16 check 2 (safe failure): a price the reader couldn't see, or letters typed in the price field, used to
+  // count as zero with no flag, so a one-item cart read "MX$0 at risk". The number above is incomplete: say so first.
+  const unpriced = ex.items.filter((i) => i.paidPrice == null);
+  if (unpriced.length) {
+    const one = unpriced.length === 1;
+    flags.push({
+      id: "no-price",
+      level: "high",
+      title: one ? `No price for “${unpriced[0].name || "an item"}”` : `No price for ${unpriced.length} items`,
+      detail: `We couldn't read what you'll pay for ${one ? "it" : "them"}, so ${one ? "its" : "their"} money isn't counted in the number above. Your real risk may be higher.`,
+      nextStep: "Open “What we read” below and type the price you'll pay.",
+    });
+  }
+
   // 0. Week 13 user sessions: long carts don't fit in one screenshot. If the total on the screen is bigger than
   // what we read, say so (Team 8 Condition 4: when the product read less than the user showed it, it says so).
   let unread = 0;
@@ -275,6 +289,7 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
     finalSale,
     notConfirmed,
     unread,
+    unpriced: unpriced.length,
     perItem,
     flags,
     nextStep,

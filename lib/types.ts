@@ -100,6 +100,8 @@ export interface Result {
   notConfirmed: number;
   /** Week 13: total on the screen minus what we could read (items + shipping). Shown, never hidden. */
   unread: number;
+  /** Week 16 check 2: items with no price. Their money isn't in moneyAtRisk, so the headline can't read as a clean zero. */
+  unpriced: number;
   perItem: ItemRisk[];
   flags: Flag[];
   nextStep: string;
