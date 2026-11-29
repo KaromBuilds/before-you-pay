@@ -94,6 +94,8 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
   // 00. Week 16 check 2 (safe failure): a price the reader couldn't see, or letters typed in the price field, used to
   // count as zero with no flag, so a one-item cart read "MX$0 at risk". The number above is incomplete: say so first.
   const unpriced = ex.items.filter((i) => i.paidPrice == null);
+  // An amount that leaves out an item with no price is a floor, so it reads "MX$0 +", never a clean figure.
+  const amtOf = (ps: ItemRisk[]) => mxn(sum(ps)) + (ps.some((p) => unpriced.some((i) => i.id === p.itemId)) ? " +" : "");
   if (unpriced.length) {
     const one = unpriced.length === 1;
     flags.push({
@@ -139,14 +141,14 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
   for (const exc of exceptions) {
     const hit = perItem.filter((p) => p.reason.kind === "exception" && p.reason.exception === exc.id);
     if (!hit.length) continue;
-    const amt = sum(hit), one = hit.length === 1;
+    const amt = amtOf(hit), one = hit.length === 1;
     const what = one ? `“${nameOf(hit[0].itemId)}”` : `these ${hit.length} items`;
     flags.push({
       id: `exception-${exc.id}`,
       level: "high",
       title: exc.returnable === "no"
-        ? `${mxn(amt)}: ${store} takes no returns on ${exc.label}`
-        : `${mxn(amt)}: ${store} takes ${exc.label} back only under a condition`,
+        ? `${amt}: ${store} takes no returns on ${exc.label}`
+        : `${amt}: ${store} takes ${exc.label} back only under a condition`,
       detail: `${store}'s page (read ${readOn(rule.exceptionsCheckedAt ?? rule.checkedAt)}): “${exc.words.replace(/\.$/, "")}”. ` + (exc.returnable === "no"
         ? `We read ${what} as ${exc.label}. If the size fails, you keep ${one ? "it" : "them"}.`
         : `We read ${what} as ${exc.label}. A checkout can't show that condition, so this money counts as at risk, not protected.`),
@@ -160,7 +162,7 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
     flags.push({
       id: "unclassified",
       level: "high",
-      title: `Return not confirmed for ${mxn(sum(unclassified))}: we can't tell what ${unclassified.length === 1 ? `“${nameOf(unclassified[0].itemId)}” is` : `${unclassified.length} items are`}`,
+      title: `Return not confirmed for ${amtOf(unclassified)}: we can't tell what ${unclassified.length === 1 ? `“${nameOf(unclassified[0].itemId)}” is` : `${unclassified.length} items are`}`,
       detail: `${store} takes no returns on some categories (${exceptions.map((e) => e.label).join(", ")}). We couldn't match ${unclassified.length === 1 ? "this item" : "these items"} to any of them, so the money counts as at risk, not protected.`,
       nextStep: "Open “What we read” below and set “Store exception” for that item.",
     });
@@ -173,7 +175,7 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
       id: "stale-rule",
       level: "high",
       title: `${store}'s rule hasn't been re-checked in ${age} days`,
-      detail: `We last read it on ${readOn(rule.checkedAt)}. A rule nobody has re-read in ${STALE_DAYS} days isn't treated as returnable, so ${mxn(sum(staled))} counts as at risk, not protected.`,
+      detail: `We last read it on ${readOn(rule.checkedAt)}. A rule nobody has re-read in ${STALE_DAYS} days isn't treated as returnable, so ${amtOf(staled)} counts as at risk, not protected.`,
       nextStep: rule.sourceUrl
         ? `Open ${store}'s return page and check it still takes returns before paying.`
         : `Find ${store}'s return policy and paste it below before paying.`,
@@ -181,26 +183,26 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
   }
 
   // 1. Final sale (the store's rule for full-price or discounted items)
-  const ruleFinal = sum(byRule.filter((p) => p.returnable === "no"));
-  if (ruleFinal > 0) {
+  const ruleFinal = byRule.filter((p) => p.returnable === "no");
+  if (ruleFinal.length) {
     const n = byRule.filter((p) => p.returnable === "no").length;
     flags.push({
       id: "final-sale",
       level: "high",
-      title: `${mxn(ruleFinal)} is final sale`,
+      title: `${amtOf(ruleFinal)} is final sale`,
       detail: `${store}'s own words say ${n === 1 ? "this item can't" : `these ${n} items can't`} be returned. If the size fails, you keep ${n === 1 ? "it" : "them"}.`,
       nextStep: "Compare the store's size chart in centimeters with a garment you own before paying.",
     });
   }
 
   // 2. Return not confirmed (unknown stays unknown)
-  const ruleUnknown = sum(byRule.filter((p) => p.returnable === "unknown"));
-  if (ruleUnknown > 0) {
+  const ruleUnknown = byRule.filter((p) => p.returnable === "unknown");
+  if (ruleUnknown.length) {
     const anyDiscounted = byRule.some((p) => p.returnable === "unknown" && p.discounted);
     flags.push({
       id: "not-confirmed",
       level: "high",
-      title: `Return not confirmed for ${mxn(ruleUnknown)}`,
+      title: `Return not confirmed for ${amtOf(ruleUnknown)}`,
       detail: anyDiscounted
         ? `We couldn't find ${store}'s rule for discounted items, so this money counts as at risk, not protected.`
         : `We couldn't find ${store}'s return rule, so this money counts as at risk, not protected.`,
