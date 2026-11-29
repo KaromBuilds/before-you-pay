@@ -198,9 +198,48 @@ export function lintText(text: string): string[] {
 
 const DAY = 86_400_000;
 /** Voice rule 1 + the lint. Returns the problems; an empty list means the piece may ship. */
+// Week 16 · process fix. The Week 15 lint checked how a piece talks (pressure, promises, caps) and that it has a source and a
+// date, but not whether what it says about a store is what the store's row says. A claim about a store now has to match it.
+const plainText = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const RETURN_WORDS = /\b(return|returns|returned|returnable|take[sn]? back|accepts?|refund|devoluci|devolver|cambio)/;
+const SALE_WORDS = /\b(sale|discount|discounted|rebaja|descuento|promo)/;
+const CLAIM_RULES = RETURN_RULES.filter((r) => r.status === "advertised" && !/\(fictional\)/.test(r.store));
+const namesOf = (r: ReturnRule) => [r.store, ...(r.aliases ?? [])].map(plainText);
+
+export function checkClaims(p: Piece): string[] {
+  const out: string[] = [];
+  // 1. A store card's facts must be the facts its row produces.
+  const row = CLAIM_RULES.find((r) => r.store === p.title);
+  if (p.series === "store" && row) {
+    for (const f of p.facts) {
+      if (f.label === "Discounted items" && f.value !== discountedFact(row).value)
+        out.push(`unsupported claim: “${f.value}” isn't what ${row.store}'s row says about discounted items`);
+      if (f.label === "Exceptions" && f.value !== exceptionsSummary(row))
+        out.push(`unsupported claim: “${f.value}” isn't the exceptions in ${row.store}'s row`);
+      if (/full-price/i.test(f.label) && row.windowDays != null && !new RegExp(`\\b${row.windowDays} days\\b`).test(f.value))
+        out.push(`unsupported claim: “${f.value}” doesn't match ${row.store}'s ${row.windowDays} days`);
+    }
+  }
+  // 2. Any sentence that names a store and talks about returns must agree with that store's row.
+  const text = [p.title, ...p.facts.map((f) => f.value), p.body ?? "", p.nextStep].join("\n");
+  for (const sentence of text.split(/(?<=[.?\n])\s+/)) {
+    const t = plainText(sentence);
+    if (!RETURN_WORDS.test(t)) continue;
+    for (const r of CLAIM_RULES) {
+      if (!namesOf(r).some((n) => n && t.includes(n))) continue;
+      if (SALE_WORDS.test(t) && r.discountedReturnable !== "yes" && !/(doesn't say|does not say|no dice|final sale|risk)/.test(t))
+        out.push(`unsupported claim: “${sentence.trim()}” (${r.store}'s page doesn't confirm returns on discounted items)`);
+      for (const m of t.matchAll(/\b(\d{1,3}) (days|dias)\b/g))
+        if (r.windowDays != null && Number(m[1]) !== r.windowDays)
+          out.push(`unsupported claim: “${sentence.trim()}” (${r.store}'s row says ${r.windowDays} days)`);
+    }
+  }
+  return out;
+}
+
 export function lintPiece(p: Piece, today: string): string[] {
   const text = [p.title, ...p.facts.flatMap((f) => [f.label, f.value]), p.body ?? "", p.nextStep].join("\n");
-  const out = lintText(text);
+  const out = [...lintText(text), ...checkClaims(p)];
   if (p.status === "finished") {
     if (!p.source) out.push("no source");
     else {
