@@ -1,0 +1,11 @@
+
+## /product, before upload: 0 violation types
+
+## /product, Palacio result with 'What we read' open: 0 violation types
+
+keyboard: picker labelled=true, reached by Tab=true, headline after typing "None"=MX$1,032
+remove-code buttons with an aria-label: 0 (this cart has no code)
+
+## /about with the defense deck: 0 violation types
+
+## /rules: 0 violation types

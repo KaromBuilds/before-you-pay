@@ -409,17 +409,18 @@ export default function Checker() {
               {([["no", "Confirmed final sale", result.finalSale], ["unknown", "Return not confirmed", result.notConfirmed]] as const).map(([r, label, amt]) => {
                 const hit = result.perItem.filter((p) => p.returnable === r);
                 return (
-                  <div key={r} className="py-1.5">
-                    <div className="flex justify-between"><dt>{label}</dt><dd className="font-bold">{mxn(amt)}</dd></div>
+                  <div key={r} className="grid grid-cols-[1fr_auto] py-1.5">
+                    <dt>{label}</dt>
+                    <dd className="font-bold">{mxn(amt)}</dd>
                     {hit.length > 0 && (
-                      <ul className="mt-0.5 space-y-0.5 text-xs text-mute">
+                      <dd className="col-span-2"><ul className="mt-0.5 space-y-0.5 text-xs text-mute">
                         {hit.slice(0, 3).map((p) => (
                           <li key={p.itemId}>
                             <span className="font-semibold text-ink">{ex.items.find((i) => i.id === p.itemId)?.name || "Item"}</span> · {shortWhy(p, rule)}
                           </li>
                         ))}
                         {hit.length > 3 && <li>+ {hit.length - 3} more below</li>}
-                      </ul>
+                      </ul></dd>
                     )}
                   </div>
                 );
