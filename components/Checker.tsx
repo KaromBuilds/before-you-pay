@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Category, Decision, Extraction, Flag, Item, ItemRisk, Returnable, ReturnRule } from "@/lib/types";
 import { analyze, mxn, readOn } from "@/lib/engine";
+import { parseMoney } from "@/lib/money";
 import { exceptionsSummary, findRule, resolveRule } from "@/lib/policies";
 import { mergeExtractions } from "@/lib/merge";
 import { track } from "@/lib/track";
@@ -40,11 +41,7 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-const num = (v: string): number | null => {
-  if (v.trim() === "") return null;
-  const n = Number(v.replace(/[^0-9.]/g, ""));
-  return isFinite(n) && n < 10_000_000 ? n : null;
-};
+const num = parseMoney;
 
 const RET: Record<Returnable, [string, string]> = {
   yes: ["returnable", "bg-ok-bg text-ok"],
