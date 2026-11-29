@@ -1,6 +1,6 @@
 # PERSONA TEST — Week 15 (Diego, 21)
 
-*Layer 1 testing: a synthetic user built from my User research, walked through the live product screen by screen before a real buyer sees it. Persona from [`PERSONAS.md`](PERSONAS.md), adapted to this week's moment (the regret, not the cart).*
+*Layer 1 testing: a synthetic user built from my User research, walked through the live product screen by screen before a real buyer sees it. Persona from [`PERSONAS.md`](../PERSONAS.md), adapted to this week's moment (the regret, not the cart).*
 
 ## Who the synthetic user was
 

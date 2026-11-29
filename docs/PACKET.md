@@ -1,266 +1,156 @@
-# PACKET — Before You Pay (Week 15 · Distribution: your method feeds your audience)
+# PACKET — Before You Pay (Week 16 · Hardening: the false "MX$0 at risk")
 
-**Founder:** Karom Asael González Martínez · Team 5 · Operator this week
-**Venture:** Before You Pay, live at **beforeyoupay.xyz**. See [`CHARTER.md`](CHARTER.md) and [`PERSONAS.md`](PERSONAS.md). Earlier packets: [`w12/`](w12/PACKET.md), [`w13/`](w13/PACKET.md), [`w14/`](w14/PACKET.md).
-**This packet is also the Week 15 launch playbook** (section 12), as the updated closeout instructions ask: one packet, one demo, one playbook.
+**Founder:** Karom Asael González Martínez · Team 6 · Technologist this week
+**Venture:** Before You Pay, live at **beforeyoupay.xyz**. See [`CHARTER.md`](CHARTER.md) and [`PERSONAS.md`](PERSONAS.md). Earlier packets: [`w12/`](w12/PACKET.md), [`w13/`](w13/PACKET.md), [`w14/`](w14/PACKET.md), [`w15/`](w15/PACKET.md).
+**Written before code**, on Nov 29, 2026. Sections 11 and 12 are filled in as the tests run.
 
-**Team 5 Week 15 Blueprint conditions this build must honor:**
+**Team 6 Week 16 Advisory Blueprint, the part that binds this build:**
 
-1. Start with the actual user, task, need moment and decision owner; distinguish observed behavior, founder hypotheses and simulated examples.
-2. Use permission-based outreach and a useful, bounded next action. Compare channels with the same offer and account for staff time and delivery capacity.
-3. Count the meaningful action for each venture; do not substitute views, praise, a signed promise without use, or one purchase for validated recurring demand.
-4. **Shadow clause:** do not manufacture confidence, pressure or exploit personal data: no … misleading return guarantee.
-5. Respect consent and minimize personal data; keep clear records and uncertainty visible; do not publish … customer carts without authorization.
-6. (Live session) peers describe each venture first; record the mismatch and the founder's response.
+- **Decision:** *"The strongest evidence-backed immediate product fix is the false 'MX$0 at risk' result in What Before You Pay. Asael puts this first for his venture; Ana and Yonathan support it as the strongest cross-venture immediate fix. The result was confirmed in both stores and could falsely reassure a buyer."*
+- **Proposed verification:** *"After the fix, repeat the same case that produced 'MX$0 at risk' in both stores. Check that the result no longer hides the excluded item or falsely reassures the buyer."*
+- **Commitment:** *"Asael: Fix the confirmed false-zero result and track continuity separately."*
+- **Evidence that could change priorities:** *"paid sales and hosting performance that clarify What Before You Pay's sustainability."*
 
-**My declaration:** *send dated, sourced examples to opted-in buyers in manageable batches and log actual next actions* (Conditions 2, 3, 5).
+**My declaration this week:** fix the confirmed false zero so that **an item in a category the store itself excludes, an item we can't classify, or a rule nobody has re-checked in 30 days can never show as MX$0**, prove it with the same case in both stores, and keep the continuity question (hosting, upkeep, sales) in its own log.
 
 ---
 
 ## 1. Problem, in my words
 
-Before You Pay works and has a price, but nobody can find it. Last week's Buen Fin offers proved the reverse of what a feed would reward: the one person who paid MX$60 was a classmate who had **already lost money** the way I did. Attention for this product is earned **at the regret**, when a discounted order arrives in the wrong size, and the product is used **at the next cart**. So the content can't be ads or tips. It has to be the product's own output (a store's dated rule, a cart taken apart, what the law gives you after delivery), sent one-to-one to people who said yes, with a next action that works and that one founder can actually serve.
+My product exists to show the money a buyer would lose if the size fails. Today it can tell her she'd lose **MX$0** on an item the store has already said it will never take back. The engine only knows two prices: full price and discounted. A full-price item is treated as returnable whenever the store advertises returns, even when the same store's page lists that item's category as *sin cambios ni devoluciones*. A false zero is the worst answer this product can give: it's the "safe" the Charter forbids, said in numbers, at the exact moment she decides to pay.
+
+**Reproduced today, on the code that is live (commit `514291d`, same engine as deploy `79a2bc7`):**
+
+| Store | Fictional cart | What the store's page says | What the app says |
+|---|---|---|---|
+| El Palacio de Hierro | 1 full-price swimsuit, MX$1,290, no code | No returns on swimwear, lingerie, underwear, perfume and cosmetics, evening dresses | **MX$0 at risk**, next step: "Keep the tags on…" |
+| Zara México | 1 full-price 3-pack of boxers, MX$599, no code | Underwear may not be exchanged or returned | **MX$0 at risk**, next step: "Keep the tags on…" |
+
+Why 38 passing tests didn't catch it: the tests check my code against the rules I typed, not my rules against the store. Palacio's exceptions were sitting in the rule's `note` field, which the engine never reads, and Zara's "special return conditions" page had never been read into the table at all.
 
 ## 2. Exact user, the moment, and who pays
 
-- **First audience (observed + persona):** university buyers like Diego (21): read English, buy discounted clothes with codes in sale seasons, and today *ask a friend before paying; if the friend doesn't know, they look for someone who can guide them* (Week 15 brief). Evidence: this week's price round (5 WhatsApp offers → 1 paid MX$60, 3 said yes without paying, 1 said no because he buys in physical stores).
-- **The moment:** (a) the **regret**, when the package arrives and LFPC Art. 56's five business days start; (b) the **next sale cart**, when they'd send the screenshot to a friend. Not "ten seconds before paying": no channel reaches that moment.
-- **User = payer:** the buyer, at Week 14 prices (1 free check a month; MX$60 for four; MX$49 for 30 days). A card issuer stays a bet.
-- **Second, later:** Rocío (51, Spanish, WhatsApp) with guided one-to-one help, capped at five people. Not this week's build (no Spanish UI yet).
-- **Not targeted:** stores, brands and marketplaces (never pay, never appear); people who buy in physical stores; people who want to be told which size to buy.
+- **User:** the same buyer as always, on her phone, a few seconds before paying. This week's sharpest case is **December**: beach trips over the holidays put swimsuits, swim trunks and underwear sets in carts, at full price, on department-store and Zara apps. Those are the items the stores exclude.
+- **Persona for the test:** Diego (21), buying swim trunks and a shirt at El Palacio de Hierro for a December trip ([`PERSONAS.md`](PERSONAS.md)). Synthetic, labeled as such.
+- **Who pays:** unchanged from Week 14 (the buyer: 1 free check a month, MX$60 for four). The fix changes no price and no result for anything that isn't an excluded, unclassified or stale item.
+- **Observed vs. hypothesis:** the false zero is **observed** in code for 2 of 2 real stores. That a real tester hit it is **not** observed: in my Week 13 sessions and Week 15 batch nobody bought swimwear or underwear. The fix is justified by the store's own words, not by a complaint.
 
 ## 3. Success definition
 
-> Before the module closes, at **beforeyoupay.xyz/rules**, a buyer who opens a link from WhatsApp sees **three dated, sourced pieces** (a store rule card, a fictional cart autopsy video and a five-days message), each one passing the **pressure-and-promise lint** in code, plus three labeled sketches; can do one of **two working next actions** (check their next cart, or ask for their store's rule) and share a piece; an **anonymous log** records which piece and which channel led to which action, with no personal data; the reader no longer blames the buyer's screenshot when it's merely busy; and **two pieces have been sent to real opted-in buyers**, with every reply, action or silence logged against what I expected.
+> On **beforeyoupay.xyz**, the same two carts that produced "MX$0 at risk" (a full-price swimsuit at Palacio, full-price boxers at Zara) now show the item's price **at risk**, name the excluded category in the store's own words with the date it was read, and end in one next step. An item the engine can't classify at a store that has exclusions counts as **not confirmed**, never as zero. A rule nobody has re-checked in 30 days stops saying "returnable" on its own. The buyer can correct every input, including a misread discount code. All of it is covered by regression tests that failed before the fix and pass after it, two production deploys, and a live re-run in both stores.
 
-## 4. Mockup (image-generated)
+## 4. Mockup
 
-![Week 15 mockup](mockup-w15.png)
+![Week 16 mockup: the result card after the fix](w16/mockup-w16.png)
 
-Generated with Canva's image generator ([open in Canva](https://www.canva.com/M/MAHbq62sDcQ)). Only the 112 × 198 px preview could be exported (the full 1536 × 2720 file is behind a login), so it is shown small. Image-generation prompt used:
-
-> *Clean flat UI mockup of a mobile phone screen (iPhone, portrait) for a web app called "Before You Pay", page title "The rule desk". Navy blue (#13294b) and white design with one amber accent (#b45309), rounded cards, plenty of white space, sans-serif type, English text. Top: small amber label "Before you tap Pay" and a navy headline "What the store doesn't say counts as risk". Below, three stacked cards, each with a small series tag: card 1 tag "What the store says" titled "Zara México" with two rows "Full price: 30 days from shipping" and "On sale: the page doesn't say" and a tiny grey line "Source: zara.com/mx · checked Nov 22, 2026"; card 2 tag "Cart autopsy" with a big red number "MX$6,565 at risk" and a small grey label "Fictional cart"; card 3 tag "Your five days" with a short line "5 business days after delivery". At the bottom, a wide navy button "Check my next cart" and a white outlined button "Ask for your store's rule". A small grey footer line: "No store pays us."*
+Built as an HTML/CSS phone frame in the app's own palette and rendered to PNG (`w16/mockup-w16.html`), the method used since Week 12. It shows the target: the Palacio swimsuit at full price now reads **MX$1,290 at risk**, with the store's own exception quoted, its check date, and one next step.
 
 ## 5. The flow (Mermaid)
 
-### Flowchart: from a store's page to a buyer's next action
+### Flowchart: how one item gets its risk
 
 ```mermaid
 flowchart TD
-  A["Founder picks a store page, a fictional cart or a legal fact"] --> B["Method: policy reader + rule table, or the check engine"]
-  B --> C{"Lint: pressure words,<br/>promises, source + date?"}
-  C -- "fails" --> D["Rewrite (voice rules)"] --> C
-  C -- "passes" --> E["Piece published on /rules<br/>(card, video or message)"]
-  E --> F["WhatsApp, one-to-one:<br/>ask permission first"]
-  F -- "no / no reply" --> G["Log: declined or silent.<br/>Never follow up twice"]
-  F -- "yes" --> H["Send the piece link<br/>?src=wa&amp;p=piece"]
-  H --> I["Buyer opens /rules<br/>(anonymous log: piece + channel)"]
-  I --> J{"Next action?"}
-  J -- "Check my next cart" --> K["/product: same anonymous visit id<br/>(1 free check a month)"]
-  J -- "Ask for my store's rule" --> L["Store name only<br/>(queue, max 10 a week)"]
-  L --> M["Founder reads that store's page"] --> A
-  J -- "Share" --> N["Link with ?src=share"]
-  J -- "nothing" --> O["Counted as no action, not as interest"]
-  K --> P["Founder logs the outcome in OUTREACH_W15"]
-  O --> P
+  A[Item read from the screenshot<br/>every field editable] --> B{Rule found for the store?}
+  B -- no --> U[Not confirmed]
+  B -- yes --> C{Buyer marked a store exception?}
+  C -- "yes: marked" --> E[That exception]
+  C -- "said none applies" --> D
+  C -- "not marked" --> K{Name matches one of<br/>the store's own exceptions?}
+  K -- yes --> E
+  K -- no --> L{Store has exceptions and<br/>item type is 'other'?}
+  L -- yes --> U2[Not confirmed: unclassified]
+  L -- no --> D{Discounted?}
+  E --> E1{Store says}
+  E1 -- "no returns" --> F[Final sale: store exception]
+  E1 -- "only with a condition" --> U3[Not confirmed: condition]
+  D -- yes --> G[Rule for discounted items]
+  D -- no --> H[Rule for full price]
+  H --> S{Rule re-checked<br/>in the last 30 days?}
+  S -- no --> U4[Not confirmed: stale rule]
+  S -- yes --> R[Returnable / final sale / unknown, as the rule says]
+  G --> R
+  F & U & U2 & U3 & U4 & R --> Z[Money at risk = final sale + not confirmed<br/>one flag per reason, one next step each]
 ```
 
 ### Swimlane: who does what
 
 ```mermaid
 flowchart LR
-  subgraph F["Founder (one person)"]
-    f1["Reads a store page,<br/>dates it"] --> f2["Runs the method,<br/>fixes lint failures"]
-    f3["Asks permission on WhatsApp,<br/>batch of ≤5"] --> f4["Sends the piece link"]
-    f5["Adds requested stores<br/>(≤10 a week)"]
-    f6["Logs replies and actions<br/>(roles, never names)"]
+  subgraph Buyer
+    b1[Uploads checkout] --> b2[Checks 'What we read':<br/>store, items, prices, codes,<br/>store exception]
+    b2 --> b5[Decides: wait,<br/>change size, or buy]
   end
-  subgraph B["Buyer"]
-    b1["Says yes / no / nothing"] --> b2["Opens the piece"]
-    b2 --> b3["Checks next cart,<br/>asks for a store or shares"]
+  subgraph Reader["Reader (Gemini, reads only)"]
+    r1[Returns fields:<br/>store, items, prices, codes]
   end
-  subgraph S["Site /rules"]
-    s1["Renders pieces from the<br/>same rule table as the checker"]
-    s2["Lint runs in tests:<br/>a failing piece can't ship"]
-    s3["Next actions + share link"]
+  subgraph Engine["Engine (deterministic, tested)"]
+    e1[Match store rule] --> e2[Exceptions, unclassified,<br/>stale check] --> e3[Money at risk + flags]
   end
-  subgraph D["Supabase (anonymous)"]
-    d1["byp_content_events:<br/>event, piece, channel"]
-    d2["byp_store_requests:<br/>store name only"]
+  subgraph Founder
+    f1[Re-reads each store's page<br/>and special conditions] --> f2[Updates rule row:<br/>exceptions, words, date]
+    f3[Continuity log:<br/>hosting, upkeep, sales]
   end
-  f1 --> f2 --> s2 --> s1
-  f2 --> f3
-  f4 --> b1
-  b2 --> s1 --> s3 --> b3
-  s3 --> d1
-  b3 --> d2 --> f5 --> f1
-  d1 --> f6
-  b1 --> f6
+  b1 --> r1 --> b2 --> e1
+  e3 --> b5
+  f2 --> e1
 ```
 
 ## 6. Benchmark line
 
-- **The best existing solution on Earth for this is** MoneySavingExpert (UK): it reviewed 400+ retailers' websites, found 30 implying shoppers had fewer return rights than the law gives, and 28 corrected their pages; its weekly email reaches millions and no company pays to appear.
-- **Mine differs or localizes by** checking Mexican store pages against LFPC Art. 56's five business days, delivering one-to-one on WhatsApp instead of a broadcast list, and making every piece with the same engine the buyer can run on their own cart, with no affiliate links at all.
+- **The best existing solution on Earth for this is** Google Merchant Center's return policies: stores declare their own rule and can mark category exceptions and "final sale" items, and Google shows the label next to the product. Department stores already publish the same kind of list in Mexico (Liverpool's page lists lingerie and underwear, swimwear, perfume and evening dresses as no-exchange, no-return).
+- **Mine differs or localizes by** reading those exceptions from the store's own Mexican page on the buyer's behalf, counting anything unclear as risk instead of letting the store describe itself, and never taking a store's money for the label.
 
 ## 7. The long view (3 years)
 
-If this slice works, the rule desk becomes the Charter's vision: a public, dated, correctable registry of the return rules of the stores Mexicans actually buy from, where every piece adds a row and buyers' requests decide which store is next. Distribution keeps happening where the screenshot already travels (a WhatsApp share), and the content stays the product demonstrating itself. That's why this week's load-bearing walls are a single rule table for the checker and the pieces, a lint that blocks pressure and promises, and an anonymous log by piece and channel.
+If this works, the rule table stops being "one window per store" and becomes what a real return rule is: a window, plus the categories the store excludes, plus the conditions it attaches, each with its source and the date someone read it. That shape is what the Charter's public, correctable registry needs. The load-bearing walls this week: exceptions are **data in the rule row** (not prose in a note), matching is **deterministic and editable by the buyer**, and **age is part of the rule** (an unrenewed rule loses its "returnable" by itself).
 
 ## 8. Scope cut (what I am NOT building this week)
 
-- No public social account, no paid ads, no follower goal (the updated rules accept a shareable venture page with opt-in outreach).
-- No automated WhatsApp sending, bot or broadcast list: the founder sends one-to-one, by hand, after permission.
-- No email list or newsletter sign-up; no tracking pixels, no retargeting.
-- No Spanish UI (Rocío's guided path waits).
-- No order-confirmation reader for the regret moment (a bet, not built: we don't sell what doesn't exist).
-- No real buyer carts as content (Condition 5): only store pages, fictional carts labeled as fictional, or my own purchase.
-- Only one store re-checked (Zara); El Palacio de Hierro and the others stay sketches until someone asks.
+- No AI classification of item categories. The reader stays a reader (Charter principle 1); matching is a word list the buyer can override.
+- No automatic watching of store pages (Palacio's page fails to load for automated readers; Zara's can be fetched but I'm not building a crawler).
+- No new stores in the table. The fix is for the two real stores where it was confirmed.
+- No LFPC Art. 56 change in the checker's next step this week (my brief's decision stands, but it is a separate change and the Blueprint's commitment is the false zero).
+- No continuity *fix* (paid hosting, a second founder, automation). The Blueprint asks me to **track** it separately; that log is section 12.
+- No change to prices, the free check, or what is saved.
 
 ## 9. Architecture + stack
 
-| Layer | Choice | Notes |
+| Layer | Choice | This week |
 |---|---|---|
-| App | Next.js 15 (App Router), TypeScript, Tailwind 4 | Same repo; new route `/rules`, component `RuleDesk`. |
-| Hosting | Netlify (free plan) | Real domain beforeyoupay.xyz. Docs-only commits skip deploys (`[skip netlify]`) to save credits. |
-| Content | `lib/content.ts` | Pieces, series and sketches as data; the Zara card reads its numbers from `RETURN_RULES`, the same table the checker uses. |
-| Lint | `lib/content.ts` · `lintText()` | Pressure patterns + the engine's `BANNED` words + promise patterns + "source and date present". Tests fail the build's checks if any finished piece fails. |
-| Assets | `public/rules/` | Rule card PNG (1080 × 1350) rendered from the rule row; autopsy video MP4 (1080 × 1920, H.264, ~30 s, no audio); five-days message as plain text. |
-| Data | Supabase Postgres + RLS | New `byp_content_events` (anonymous: visit id, event, piece, channel) and `byp_store_requests` (store name only). Insert-only for the public key; no reads. |
-| Reader | Gemini Flash-Lite (unchanged) | New: a rate-limit or timeout returns "busy, try again in a minute; your free check wasn't used" instead of blaming the screenshot. |
-| Outreach log | `docs/OUTREACH_W15.md` | Batches, permission asks, pieces sent, replies and actions, by role, never names. |
+| App | Next.js 15 (App Router), TypeScript, Tailwind 4 | Same repo. Changes in `lib/types.ts`, `lib/policies.ts`, `lib/engine.ts`, `components/Checker.tsx`, `lib/content.ts`. |
+| Hosting | Netlify (free plan), domain beforeyoupay.xyz | Two production deploys planned. Docs-only commits use `[skip netlify]`. Vercel stays paused until Dec 11. |
+| Rule table | `lib/policies.ts` | New `exceptions` field per rule: id, label, the store's words, `returnable` ("no" or "unknown" when the store attaches a condition), and the words that identify an item. Palacio: 5 exceptions + socks (unclear). Zara: underwear, swimwear (hygiene strip), fragrances and cosmetics (sealed). |
+| Engine | `lib/engine.ts` · `analyze(ex, rule)` | Still two arguments (the shadow-clause test T5 holds). Per item: buyer's mark → word match → "other" at a store with exceptions → discount → 30-day age. Each item carries the reason. One flag per reason. |
+| Checker UI | `components/Checker.tsx` | The item's pill names the reason ("final sale · swimwear"). New per-item "Store exception" select when the store has exceptions. Discount codes can be removed (a misread code was the one field the buyer couldn't fix). |
+| Rule desk | `/rules` | Store cards gain one fact line for exceptions, from the same row; the Zara card image is re-rendered from data. |
+| Reader | Gemini Flash-Lite | Unchanged. |
+| Data | Supabase | Unchanged. No new table, no new personal data. |
 
-**Security floor:** no secrets in the repo (Gemini key in Netlify env); the new tables hold no personal data and accept anonymous inserts only, with RLS on and no select policy; every form input is length- and character-checked in the browser and again by CHECK constraints; no real person's data in demos (the autopsy cart is fictional).
+**Security floor:** no secrets in the repo (the Gemini key lives only in Netlify's environment); no new data stored; the new select only accepts ids from the rule's own list; item names are matched, never executed or rendered as HTML; the per-item override is client-side state, like every other editable field.
 
 ## 10. Test plan
 
 | # | Test | Pass when |
 |---|---|---|
-| T1 | `/rules` on a phone (390 px) | All three finished pieces visible, sketches labeled "Sketch", no horizontal scroll. |
-| T2 | Source + date (unit) | Every finished piece has a source and a check date no older than 30 days. |
-| T3 | Lint (unit) | Every finished piece passes; the "before" draft in section 12.2 fails with named reasons. |
-| T4 | Single source of truth (unit) | The Zara card's facts equal Zara's row in `RETURN_RULES`. |
-| T5 | Channel tags | WhatsApp links carry `?src=wa&p=…`; the share button produces `?src=share&p=…`. |
-| T6 | Anonymous log (live) | Insert works with the public key; select is refused; a bad event name is refused. |
-| T7 | Store request (unit + live) | "Liverpool" accepted; empty, 1 character, 61+ characters, `<script>` and URLs refused in the browser and by the database. |
-| T8 | Next action | "Check my next cart" opens `/product` and the visit id is the same in both logs. |
-| T9 | Busy reader | A rate-limit error returns 503 with the busy message; the free-check counter doesn't change. |
-| T10 | Video | Plays inline and muted on a phone browser (H.264, `playsinline`, `faststart`), under 3 MB. |
-| T11 | Regression | Engine and pricing tests, `tsc`, ESLint and the production build pass. |
+| T1 | **Regression: Palacio** (unit, written first, must fail before the fix) | Full-price swimsuit, no code → at risk = its price, reason "exception: swimwear", flag quotes Palacio's words and date. |
+| T2 | **Regression: Zara** (unit, written first, must fail before the fix) | Full-price 3-pack of boxers, no code → at risk = its price, reason "exception: underwear". |
+| T3 | Condition exceptions | Zara swimsuit → **not confirmed** (only with the hygiene strip), never MX$0, never "final sale". |
+| T4 | Unclassified | Palacio item typed "other" that matches nothing → not confirmed. Same item at a store without exceptions → unchanged. |
+| T5 | Buyer override | Marking a jacket as "swimwear" makes it final sale; "None of these" on a matched item returns it to the normal rule. |
+| T6 | Stale rule | A rule checked 31 days before the check → full-price "returnable" becomes not confirmed with a stale flag; 30 days → unchanged. |
+| T7 | No false positives | "Thermal Puffer Jacket" and "Linen shirt" are not matched; Cumbre demo still MX$6,565; all 38 existing tests pass. |
+| T8 | Words the product never says | No new flag text matches `BANNED`; every flag has exactly one next step. |
+| T9 | Rule desk single source | Store cards show the exceptions line from the row; Zara card date equals the row's date. |
+| T10 | Code removal (UI) | Removing a misread code recalculates; a full-price item becomes "full price". |
+| T11 | **Live re-run in both stores** (the Blueprint's check) | On beforeyoupay.xyz after deploy: fictional sample → store "El Palacio de Hierro", item renamed to a swimsuit at full price, code removed → at risk shows its price; same with "Zara" and boxers. Screenshot evidence. |
+| T12 | Persona | Diego buys swim trunks at Palacio: does he see that he'd keep them, and where? Worst confusion fixed and re-run. |
+| T13 | Build | `tsc`, ESLint, the production build and the phone layout (390 px) pass. |
 
-## 11. Test → fix → redeploy (this week)
+## 11. Results
 
-**Deploys:** (1) `964e8fe` the rule desk; (2) `79a2bc7` persona fix + the logged Buen Fin offers. Docs-only commits skip Netlify to save the free plan's 300 monthly credits.
+*Filled in as the tests run.*
 
-| # | Result |
-|---|---|
-| T1 | **Pass after a fix.** Bug 1 (mechanical, phone screenshot before the first deploy): with the new *Rules* link, the header's *Sign in* button wrapped onto two lines at 390 px. Fixed: smaller wordmark on phones, tighter gaps, `whitespace-nowrap`. |
-| T2, T3, T4, T5, T7 (unit), T9, T11 | **Pass:** 38 tests, `tsc`, ESLint (one old warning), production build. The "before" draft fails the lint with five named reasons. |
-| T6, T7 (live), T8 | **Bug 2, live:** "Ask for this store" answered *"That didn't go through"*: the two new tables didn't exist yet in Supabase. The form failed honestly (no fake "sent"). **Fixed (no redeploy needed):** I ran `supabase/w15.sql` in the SQL editor on Nov 22 (*"Success. No rows returned"*, `docs/w15/sql_w15_success.png`). |
-| T6 (re-test, live) | **Pass.** From the live site with the public key only: a valid event → `201`; an invented event name, a malformed visit id and `src = "tiktok"` → `400` (check constraint `23514`); `select` on both tables → `200 []` (nobody can read them through the API). |
-| T7 (re-test, live) | **Pass.** "Liverpool" from the form → *"Got it: Liverpool. It joins the queue…"* (`docs/w15/t7_store_request_live.jpg`). Sent straight to the API, bypassing the browser check: `<script>alert(1)</script>`, `www.mi-tienda.com` and an 80-character name → `400` from the database. |
-| T8 (re-test, live) | **Pass.** One anonymous visit, read in the dashboard: `rules_view` → `piece_view (zara)` → `store_requested` → `check_clicked` on `/rules`, then `page_view` on the checker one second later, same visit id `xg5k2v4f3c` (`docs/w15/t8_visit_join.png`). One row (`card_opened`) is my direct API insert from T6, not a click. All test rows are `src = direct`, so they never count as WhatsApp. |
-| T10 | **Pass, live:** the autopsy video plays inline and muted (H.264, 28.5 s, 673 KB). Screenshot: `docs/w15/t10_video_playing.png`. |
-| Persona | **Bug 3 (worst confusion), fixed and redeployed:** Diego, who already paid, had no path from the Zara card to what he could do now, and would quit. Store cards now link to *Your five days*, which moved right after the stores. See [`PERSONA_W15.md`](PERSONA_W15.md). |
+## 12. Continuity, tracked separately
 
-## 12. Launch playbook
-
-### 12.1 Audience, positioning, evidence, and the promise I won't make
-
-| | |
-|---|---|
-| **Audience** | University buyers like Diego (section 2): sale-season, discount codes, English readers, already in my WhatsApp. |
-| **Positioning** | *The one who does know.* Today Diego sends his cart to a friend and asks "can I return this?". Before You Pay answers with the store's own words, the date I checked them and the pesos at risk, before he pays. |
-| **Evidence (observed)** | 5 WhatsApp offers in Buen Fin → 1 paid MX$60, 3 said yes without paying, 1 said no (buys in stores). The payer had already lost money on a discounted order. Their carts run MX$1,000 or more, so a MX$15 check is 1.5% of what's at stake. Two real phone sessions in Week 13. |
-| **Evidence (hypothesis)** | That a dated rule or a five-days message, sent after permission, leads to a check or a store request. That's what section 12.7 tests. |
-| **Promise I won't make** | "It will fit." "You can return it." "It's safe." "You'll get your money back." "We'll save you money." The lint in `lib/content.ts` blocks these words in every piece. |
-
-### 12.2 Voice
-
-Three rules, each one checked by code where code can check it:
-
-1. **Quote the store, date it, link it.** A rule is the store's own words with the day I read them; never my summary turned into a promise. *(Code: every finished piece needs a source and a check date ≤ 30 days old.)*
-2. **Unknown is unknown, and it counts as risk.** Say "the page doesn't say"; never "safe," "guaranteed," "you can return it," "it will fit." *(Code: the engine's `BANNED` words plus promise patterns.)*
-3. **Calm, no urgency, one next step.** No countdowns, "only today," "last chance," exclamation marks or ALL-CAPS alarms. Every piece ends with one thing the reader can do now. *(Code: pressure patterns; the same tactics the checker flags on a checkout.)*
-
-**Before / after (the S1 Zara card):**
-
-> **Before** (the draft a feed rewards): *"⚠️ STOP!! Zara will NOT take back your sale items! Only today: check your cart before it's too late!!"*
-> → Fails the lint: exclamation marks, "STOP" in capitals, "only today," "before it's too late." It's also **false**: Zara's page doesn't say sale items can't be returned; it says nothing about them.
->
-> **After** (the published card): *"Zara México gives 30 days from the shipping date for online orders, free in a Zara store or MX$69 at a drop-off point. Discounted items: the page doesn't say, so we count them as risk. Next step: before paying for a sale item, check your cart. Source: zara.com/mx · Cómo devolver · checked Nov 22, 2026."*
-
-### 12.3 Look
-
-**Palette** (the site's own, one meaning per color):
-
-| Color | Hex | Used only for |
-|---|---|---|
-| Navy | `#13294b` | Headlines, the wordmark, primary buttons. |
-| Ink | `#16202c` | Body text. |
-| Mute | `#5b6675` | Source lines, dates, labels. |
-| Paper / Line | `#f7f8fa` / `#e3e6ea` | Backgrounds and card borders. |
-| Amber | `#b45309` | Series tags and **"the page doesn't say"**. |
-| Risk red | `#b91c1c` | **Pesos at risk** and "final sale," nothing else. |
-| Green | `#047857` | Only what the store's words confirm. Never for "unknown." |
-
-**Type hierarchy** (system sans; card sizes at 1080 px wide in brackets): series tag 12 px semibold, uppercase, amber [34 px] → headline 28–32 px extra-bold navy [76 px] → key number 40 px extra-bold, red only for money [96 px] → fact rows 16 px [40 px] → next step 15 px semibold in a navy-bordered box [38 px] → source line 12 px mute [28 px].
-
-**Repeatable layout** (every piece, every series, same five blocks): **(1)** top bar: series tag left, "Before You Pay" right; a grey **Fictional** stamp when it is. **(2)** Headline: the store or the case. **(3)** Two or three fact rows, each value colored by status. **(4)** One **Next step** box. **(5)** Footer: source · checked date · "No store pays us" · beforeyoupay.xyz/rules.
-
-### 12.4 Six concepts, three recurring series
-
-| Series | Concept | Format | Status |
-|---|---|---|---|
-| **S1 · What the store says** | **S1-1 Zara México**: 30 days from shipping; discounted items not mentioned. | Image card (PNG 1080 × 1350) | **Finished · tested with buyers** |
-| | S1-2 El Palacio de Hierro: 30 days after delivery by phone folio; excluded categories; discounted items not mentioned. | Image card | Sketch |
-| **S2 · Cart autopsy** | **S2-1 Two jackets, one code**: the fictional Cumbre cart, MX$6,565 final sale, three pressure flags, one next step. | Vertical video (MP4 1080 × 1920, ~30 s, silent, captions) | **Finished** |
-| | S2-2 Same item, two sizes: "buy two, return one" fails when the code makes both final sale. | Vertical video | Sketch |
-| **S3 · Your five days** | **S3-1 It arrived too big**: what LFPC Art. 56 gives after delivery, and how to use it calmly. | WhatsApp text message (plain text, copy-ready) | **Finished · tested with buyers** |
-| | S3-2 Counting the five business days: delivered on a Thursday → the window ends the next Thursday; weekends and holidays don't count. | WhatsApp text message | Sketch |
-
-Three finished (one per series), three formats (image, video, text), two tested with the intended audience (S1-1 and S3-1), three sketched.
-
-### 12.5 Input → method → useful content (S1-1)
-
-1. **Input:** Zara México's own return page (*Cómo devolver*), read on Nov 22, 2026.
-2. **Method:** the same keyword reader the checker uses (`classifyPolicyText`) gives *regular items: returnable, 30 days · discounted items: unknown*; the founder confirms against the page and updates Zara's row in `RETURN_RULES` (source, URL, check date).
-3. **Lint:** the card's text passes the pressure-and-promise lint (section 12.2).
-4. **Content:** the rule card is rendered from that row, so the card and the checker can't disagree. If Zara's page changes, one row changes both.
-
-### 12.6 Channel and next action
-
-- **Channel:** WhatsApp, one-to-one, permission first. No public profile: the updated rules accept a shareable venture page with opt-in outreach, and in two weeks a new account gathers nobody.
-- **Home of the content:** beforeyoupay.xyz/rules, one page per series section, every piece with its own link.
-- **Working next actions:** *Check my next cart* (1 free check a month) · *Ask for your store's rule* (store name only; up to 10 stores a week) · *Share* (a link with `?src=share`).
-- **Batch size:** five people at a time, the same offer and wording for everyone in the batch, so channels and pieces can be compared (Condition 2). Capacity: I answer every reply the same day, and I never message twice without a reply.
-- **Scripts and log:** [`OUTREACH_W15.md`](OUTREACH_W15.md).
-
-### 12.7 The audience test: what I expected, what happened, what I'd change
-
-**Who:** Batch 1, Nov 22. The four people who said yes to the Buen Fin offer (one of them paid MX$60). All known to me; logged by role, never by name. Two finished pieces sent: **S1-1 the Zara card** (image + link) and **S3-1 Your five days** (link). Full log and evidence: [`OUTREACH_W15.md`](OUTREACH_W15.md).
-
-| Step | What I expected (written before sending) | What happened |
-|---|---|---|
-| Permission | 3 of 4 say yes | **2 of 4** (the payer, 14 min; one "yes", 1 min). **2 no reply**, not messaged again. |
-| Opened the pieces | 2 of 3 open the link | **2 of 2 opened both pieces** on their phones, minutes after replying (4 opens in the anonymous log, `src=wa`). One open was **nudged** by me. |
-| Asked for their store | 1 | **0** |
-| Started a check | 0–1 | **0** |
-| Shared | — | **0** |
-| Praise | The most common reply | "Innovative", "perfect", "with this I won't keep losing money": logged, **not counted**. |
-
-My own clicks were excluded: two desktop visits at 3:56 pm were me opening the links on my Mac. The audience's opens are the phone visits that match the time of each reply.
-
-**What it means.** The method reaches people: both who answered opened both pieces within minutes. It doesn't yet move them: nobody reached a next action. Against Condition 3, this batch validates *attention from people who already know me*, not demand. Three things I didn't expect:
-
-1. **The link is a wall for some people.** Person 2 has a data plan that only covers WhatsApp and social apps. He asked if he had to open it now, and only opened it after someone shared data with him.
-2. **A dated rule was heard as a guarantee.** The payer answered "with this I won't keep losing money". The page never says that, and the lint blocks it. The reader added the promise himself, which is the shadow clause (Condition 4) from the buyer's side.
-3. **I was the only pressure in the batch.** When person 2 asked about opening it now, I said "preferably yes". It's logged as a nudged open.
-
-**What I'd change (Batch 2, already written in `OUTREACH_W15.md`):**
-
-- the message itself carries the rule, and the link is only its source;
-- one line in every send: *"this tells you the risk; it doesn't get your money back"*;
-- a next action that works inside WhatsApp ("reply with the store you buy from most");
-- send before a sale weekend or payday, not after one;
-- never answer "do I have to open it now?" with yes.
+*Filled in this week in [`w16/CONTINUITY.md`](w16/CONTINUITY.md): hosting status and credits, the date each rule was last read, sales against upkeep, and what the 30-day rule does if nobody re-checks.*
