@@ -147,10 +147,38 @@ If this works, the rule table stops being "one window per store" and becomes wha
 | T12 | Persona | Diego buys swim trunks at Palacio: does he see that he'd keep them, and where? Worst confusion fixed and re-run. |
 | T13 | Build | `tsc`, ESLint, the production build and the phone layout (390 px) pass. |
 
-## 11. Results
+## 11. Results (Nov 29)
 
-*Filled in as the tests run.*
+**Red → green.** The regression tests were committed failing first (`282dbc3`, 9 of 10 red), then the fix made them pass. **50 tests** pass now (38 from earlier weeks + 12 for this week); `tsc`, ESLint and the production build are clean.
+
+| # | Result |
+|---|---|
+| T1 | **Pass.** Palacio, full-price swimsuit MX$1,290 → **MX$1,290 at risk**, reason `exception: swimwear`; the first flag quotes *"Artículos sin cambios ni devoluciones: Trajes de baño"* with "read Nov 24, 2026". |
+| T1b | **Pass, and a second bug found while fixing.** When the screenshot showed its own return wording ("Tienes 30 días para devoluciones"), `resolveRule()` rebuilt the rule from that text and **dropped the exceptions**, so the zero came back by another path. Text-built rules now keep the store's exceptions and the date they were read. |
+| T2 | **Pass.** Zara, full-price 3-pack of boxers MX$599 → **MX$599 at risk**, reason `exception: underwear`. |
+| T3 | **Pass.** Zara bikini top → not confirmed (only with the hygiene strip), never final sale, never zero. |
+| T4 | **Pass.** "Set Tropical" typed *other* at Palacio → not confirmed; the same item at the fictional store with no exceptions → unchanged. |
+| T5 | **Pass.** The buyer can mark a shirt as swimwear (final sale) or say "None of these"; an id that isn't in the store's list is ignored. |
+| T6 | **Pass.** 30 days after the read date: unchanged. 31 days: full-price "returnable" → not confirmed with a stale-rule flag. Fictional demo rules don't age. |
+| T7 | **Pass.** Jackets and a linen shirt aren't matched; the Cumbre demo still says MX$6,565; Spanish/English names, accents and plurals match (8 cases). |
+| T8 | **Pass.** No new flag uses a banned word; every flag ends in one next step. |
+| T9 | **Pass.** Both stores' exceptions carry the store's words; the rule-desk cards show the same exceptions line as the row; the Zara card image was re-rendered from data (now with its source and "checked Nov 29, 2026"). |
+| T10 | **Pass.** Removing a misread code recalculates (end-to-end, local production build). |
+| T11 | **Pass, live, both stores** (deploy 1, `d85270c`). On beforeyoupay.xyz: fictional sample → store "El Palacio de Hierro", first item renamed "Traje de baño completo", both items at full price, code removed → **MX$3,817 at risk**, *"El Palacio de Hierro takes no returns on swimwear"* ([result](w16/t11_live_palacio_result.png), [rule card](w16/t11_live_palacio_rule.png), [item](w16/t11_live_palacio_item.png)). Store changed to "Zara", item to "Pack 3 bóxers algodón" → **MX$3,817 at risk**, *"Zara México takes no returns on underwear"* ([result](w16/t11_live_zara_result.png), [rule card](w16/t11_live_zara_rule.png)). Before the fix, the same full-price items gave MX$0 (reproduced on the deployed engine, section 1). |
+| T12 | **Worst confusion found and fixed.** Synthetic Diego read "Confirmed final sale" as the discounted shirt and planned to keep the full-price swim trunks' tags on, the item Palacio never takes back. The headline rows now name each item and its reason. Deploy 2, `36f540e`. Details: [`PERSONA_W16.md`](PERSONA_W16.md). |
+| T13 | **Pass.** No horizontal scroll at 390 px; no page errors; 13 of 13 end-to-end checks. |
+
+**Commits this week:** `cbdb358` packet · `282dbc3` red tests · `e3d564c` engine fix · `478b86d` checker UI · `d85270c` rule desk (**deploy 1**) · `36f540e` persona fix (**deploy 2**) · docs.
+
+**Known limits, written down:**
+- Word matching misses names it doesn't know ("Set Palmeras" read as *apparel* is matched to nothing and follows the normal rule). The buyer can mark it; an item read as *other* already counts as not confirmed. A real buyer's names will tell me which words are missing.
+- Pasting a store's whole exceptions sentence ("No se aceptan devoluciones en trajes de baño…") is still read by the old keyword reader as "no returns at all", which over-reports risk. Less harmful than a zero; left for later.
+- Zara's underwear exception has a carve-out (Kids' tops, bodysuits and vests in their packaging). The engine counts all underwear as final sale, which can over-report for kids' items.
 
 ## 12. Continuity, tracked separately
 
-*Filled in this week in [`w16/CONTINUITY.md`](w16/CONTINUITY.md): hosting status and credits, the date each rule was last read, sales against upkeep, and what the 30-day rule does if nobody re-checks.*
+Kept in its own log, [`w16/CONTINUITY.md`](w16/CONTINUITY.md), as the Blueprint asks. In short:
+
+- **Hosting:** Netlify free plan (Vercel paused until Dec 11); domain bought with auto-renew **off**; Supabase free projects pause after a week of low activity. Each one has a stop condition and a visible effect written down.
+- **Rules:** Zara read Nov 29, Palacio Nov 24 (its page refuses automated reads). The new 30-day rule means that if nobody reads them again, the checker degrades to "not confirmed" on Dec 25 (Palacio) and Dec 30 (Zara). It degrades toward risk, never toward zero.
+- **Sales vs upkeep:** 1 pack sold in total against an estimated ~2 a month just to keep three rules read. Still uncertain, as the Blueprint says; what would change it is 2+ paid packs in December, or a pause during the December sales.

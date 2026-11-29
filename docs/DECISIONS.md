@@ -91,3 +91,17 @@
 
 ## Tomorrow's first move
 - If persons 3 or 4 reply, log it. Then send Batch 2 with the changes in `docs/OUTREACH_W15.md`: the rule inside the message, the "not a guarantee" line, "reply with your store", timed before the next sale weekend.
+
+
+## Week 16 · Session 1 (2026-11-29) — Hardening: the false "MX$0 at risk"
+- **Blueprint (Team 6, Advisory):** fix the confirmed false zero first; verify by repeating the same case in both stores; track continuity separately. Packet before code (`cbdb358`); Week 15 docs archived in `docs/w15/`.
+- **Reproduced on the deployed engine:** full-price swimsuit at Palacio and full-price boxers at Zara → MX$0. Palacio's exceptions sat in a `note` the engine never read; Zara's special conditions had never been read into the table.
+- **Red tests first** (`282dbc3`), then the fix (`e3d564c`): exceptions are data in the rule row (store's words, "no" or a condition → "unknown", match words); an item read as *other* at a store with exceptions → not confirmed; a rule not re-read in 30 days stops saying "returnable". `analyze(ex, rule)` keeps two arguments.
+- **Second path to the same zero, found while fixing:** a rule rebuilt from the screenshot's own wording dropped the exceptions. Fixed and tested (T1b).
+- **The buyer stays in charge of every input:** per-item "Store exception" picker; misread discount codes can be removed.
+- **Rule desk:** the Zara and Palacio cards show the exceptions from the same row; the Zara card image re-rendered with source and date.
+- **Deploys:** `d85270c` (fix) and `36f540e` (persona fix: headline rows name the item and the reason). Live re-run passed in both stores.
+- **Continuity:** own log in `docs/w16/CONTINUITY.md` (hosting, domain auto-renew off, Supabase pausing, rule read dates, sales vs upkeep).
+
+## Tomorrow's first move
+- Read the Netlify credit balance into the continuity log, then re-read Palacio's page by hand before Dec 24 so it doesn't age out during the December sales.
