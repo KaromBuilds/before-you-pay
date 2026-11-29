@@ -69,6 +69,20 @@ function whyText(risk: ItemRisk, rule: ReturnRule): string | null {
   return null;
 }
 
+/** Week 16 persona fix · the short reason shown under the headline numbers, next to the item's name. */
+function shortWhy(risk: ItemRisk, rule: ReturnRule): string {
+  const r = risk.reason;
+  const store = rule.store.replace(/\s*\(fictional\)/, "");
+  if (r.kind === "exception") {
+    const e = rule.exceptions?.find((x) => x.id === r.exception);
+    if (e) return e.returnable === "no" ? `${e.label}: ${store} takes no returns` : `${e.label} ${e.condition ?? "only under a condition"}`;
+  }
+  if (r.kind === "unclassified") return "we can't tell its category";
+  if (r.kind === "stale") return "rule not re-checked in 30+ days";
+  if (risk.returnable === "no") return risk.discounted ? "discounted: final sale" : `${store} takes no returns`;
+  return risk.discounted ? "discounted: the store doesn't say" : "the store doesn't say";
+}
+
 const FLAG_STYLE: Record<Flag["level"], string> = {
   high: "border-risk bg-risk-bg",
   medium: "border-warn bg-warn-bg",
@@ -392,8 +406,24 @@ export default function Checker() {
               </div>
             </div>
             <dl className="mt-3 divide-y divide-line text-sm">
-              <div className="flex justify-between py-1.5"><dt>Confirmed final sale</dt><dd className="font-bold">{mxn(result.finalSale)}</dd></div>
-              <div className="flex justify-between py-1.5"><dt>Return not confirmed</dt><dd className="font-bold">{mxn(result.notConfirmed)}</dd></div>
+              {([["no", "Confirmed final sale", result.finalSale], ["unknown", "Return not confirmed", result.notConfirmed]] as const).map(([r, label, amt]) => {
+                const hit = result.perItem.filter((p) => p.returnable === r);
+                return (
+                  <div key={r} className="py-1.5">
+                    <div className="flex justify-between"><dt>{label}</dt><dd className="font-bold">{mxn(amt)}</dd></div>
+                    {hit.length > 0 && (
+                      <ul className="mt-0.5 space-y-0.5 text-xs text-mute">
+                        {hit.slice(0, 3).map((p) => (
+                          <li key={p.itemId}>
+                            <span className="font-semibold text-ink">{ex.items.find((i) => i.id === p.itemId)?.name || "Item"}</span> · {shortWhy(p, rule)}
+                          </li>
+                        ))}
+                        {hit.length > 3 && <li>+ {hit.length - 3} more below</li>}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
               {result.unread > 0 && (
                 <div className="flex justify-between py-1.5 text-warn"><dt>Not read from your screenshot yet</dt><dd className="font-bold">{mxn(result.unread)}</dd></div>
               )}
