@@ -117,9 +117,13 @@ export default function Checker() {
   const [codeBusy, setCodeBusy] = useState(false);
   const [free, setFree] = useState<number>(1);
   const resultRef = useRef<HTMLDivElement>(null);
+  // Persona test (Rocío): an item whose price we couldn't read gets its price box right under the amount, and the box
+  // stays there after she types, so she sees the number change where she is looking.
+  const [askIds, setAskIds] = useState<string[]>([]);
 
   function start(e: Extraction) {
     setEx(e);
+    setAskIds([]);
     setEdited(new Set());
     setDecision(null);
     setPasted("");
@@ -277,6 +281,10 @@ export default function Checker() {
   useEffect(() => {
     if (needsFix) setReadOpen(true);
   }, [needsFix]);
+  useEffect(() => {
+    const miss = (ex?.items ?? []).filter((i) => i.paidPrice == null).map((i) => i.id);
+    if (miss.some((id) => !askIds.includes(id))) setAskIds((a) => [...new Set([...a, ...miss])]);
+  }, [ex, askIds]);
 
   async function save() {
     if (!ex || !result || !decision) return;
@@ -402,11 +410,12 @@ export default function Checker() {
             <div className="flex items-start gap-4">
               {preview && <img src={preview} alt="Your checkout screenshot" className="h-24 w-16 shrink-0 rounded-md border border-line object-cover" />}
               <div className="min-w-0 flex-1">
-                <p data-headline className={`text-[length:min(2.25rem,12vw)] leading-[1.11] font-extrabold tracking-tight ${result.moneyAtRisk > 0 ? "text-risk" : result.unpriced > 0 ? "text-warn" : "text-ok"}`}>{mxn(result.moneyAtRisk)}{result.unpriced > 0 && " +"}</p>
-                <p className="text-sm text-mute">at risk if the size fails</p>
+                <p data-headline className={`text-[length:min(2.25rem,12vw)] leading-[1.11] font-extrabold tracking-tight ${result.moneyAtRisk > 0 ? "text-risk" : result.unpriced > 0 ? "text-warn" : "text-ok"}`}>{result.moneyAtRisk === 0 && result.unpriced > 0 ? "Price not read" : `${mxn(result.moneyAtRisk)}${result.unpriced > 0 ? " +" : ""}`}</p>
+                <p className="text-sm text-mute">{result.moneyAtRisk === 0 && result.unpriced > 0 ? "we need it to count what’s at risk if the size fails" : "at risk if the size fails"}</p>
                 {result.unpriced > 0 && (
                   <p className="mt-1 text-sm font-semibold text-warn">
-                    Plus {result.unpriced === 1 ? "1 item" : `${result.unpriced} items`} with no price, not counted yet.
+                    + {ex.items.filter((i) => i.paidPrice == null).map((i) => `“${i.name || "an item"}”`).join(", ")}: we couldn’t read{" "}
+                    {result.unpriced === 1 ? "its price, so it isn’t" : "their prices, so they aren’t"} counted yet. Type it below.
                   </p>
                 )}
                 {result.unread > 0 && (
@@ -414,6 +423,22 @@ export default function Checker() {
                 )}
               </div>
             </div>
+            {askIds.some((id) => ex.items.some((i) => i.id === id)) && (
+              <div className="mt-3 space-y-2 rounded-xl bg-warn-bg p-3">
+                {ex.items.filter((i) => askIds.includes(i.id)).map((it) => (
+                  <label key={it.id} className="block text-sm font-semibold text-ink">
+                    Price you’ll pay for “{it.name || "this item"}” (MXN)
+                    <input
+                      inputMode="decimal"
+                      value={it.paidPrice ?? ""}
+                      placeholder="Type it from your cart"
+                      onChange={(e) => setItem(it.id, { paidPrice: num(e.target.value) }, "paid")}
+                      className={`${input} mt-1`}
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
             <dl className="mt-3 divide-y divide-line text-sm">
               {([["no", "Confirmed final sale", result.finalSale], ["unknown", "Return not confirmed", result.notConfirmed]] as const).map(([r, label, amt]) => {
                 const hit = result.perItem.filter((p) => p.returnable === r);
@@ -421,13 +446,13 @@ export default function Checker() {
                 return (
                   <div key={r} className="flex flex-wrap justify-between gap-x-3 py-1.5">
                     <dt>{label}</dt>
-                    <dd className="font-bold">{mxn(amt)}{hit.some((p) => noPrice(p.itemId)) && " +"}</dd>
+                    <dd className="font-bold">{hit.some((p) => noPrice(p.itemId)) ? (amt > 0 ? `${mxn(amt)} +` : <span className="text-warn">price not read</span>) : mxn(amt)}</dd>
                     {hit.length > 0 && (
                       <dd className="basis-full"><ul className="mt-0.5 space-y-0.5 text-xs text-mute">
                         {hit.slice(0, 3).map((p) => (
                           <li key={p.itemId}>
                             <span className="font-semibold text-ink">{ex.items.find((i) => i.id === p.itemId)?.name || "Item"}</span> · {shortWhy(p, rule)}
-                            {noPrice(p.itemId) && <span className="font-semibold text-warn"> · no price yet</span>}
+                            {noPrice(p.itemId) && <span className="font-semibold text-warn"> · price not read</span>}
                           </li>
                         ))}
                         {hit.length > 3 && <li>+ {hit.length - 3} more below</li>}
@@ -584,7 +609,7 @@ export default function Checker() {
                 return (
                   <div key={it.id} className="rounded-xl border border-line bg-paper p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="text-mute">{risk.discounted ? "discounted" : "full price"} · {it.paidPrice == null ? "no price yet" : mxn(risk.amount)}</span>
+                      <span className="text-mute">{risk.discounted ? "discounted" : "full price"} · {it.paidPrice == null ? "price not read" : mxn(risk.amount)}</span>
                       <Pill r={risk.returnable} />
                     </div>
                     {whyText(risk, rule) && (
@@ -600,7 +625,7 @@ export default function Checker() {
                         <input value={it.size} maxLength={20} onChange={(e) => setItem(it.id, { size: e.target.value.slice(0, 20) }, "size")} className={input} />
                       </label>
                       <label className="text-xs text-mute">
-                        Paid (MXN) {st(`${it.id}.paid`, it.paidPrice)}
+                        Price you pay (MXN) {st(`${it.id}.paid`, it.paidPrice)}
                         <input inputMode="decimal" value={it.paidPrice ?? ""} onChange={(e) => setItem(it.id, { paidPrice: num(e.target.value) }, "paid")} className={input} />
                       </label>
                       <label className="text-xs text-mute">

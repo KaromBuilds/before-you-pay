@@ -1,0 +1,7 @@
+Check 3 rerun on the live site after deploy 6 (3f80784), Nov 29, 2026
+Browser: the Claude desktop app's built-in browser on the founder's Mac, viewport 390 x 844, root text set to 100 / 150 / 200 %.
+Page width (document scrollWidth) for each page:
+/about            100% 390px · 150% 390px · 200% 390px · header static on phones
+/rules            100% 390px · 150% 390px · 200% 390px · header static on phones
+/product?sample=1 100% 390px · 150% 390px · 200% 390px · header static on phones
+Before the fix (local build of deploy 5): 539 px wide at 150% and 718 px at 200% on all three pages (check3_bigtext_before.txt).

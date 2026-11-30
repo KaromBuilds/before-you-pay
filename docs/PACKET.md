@@ -147,9 +147,18 @@ If this works, the rule table stops being "one window per store" and becomes wha
 | T12 | Persona | Diego buys swim trunks at Palacio: does he see that he'd keep them, and where? Worst confusion fixed and re-run. |
 | T13 | Build | `tsc`, ESLint, the production build and the phone layout (390 px) pass. |
 
+**Added Nov 29, when the Week 16 ship instructions arrived (before any of these fixes were written):**
+
+| # | Test | Pass when |
+|---|---|---|
+| C1 | **Core task in a fresh browser** (signed out, no history, phone width) | The fictional sample answers in one screen: amount at risk, which items, one next step. No account asked. |
+| C2 | **Safe failure, synthetic data, my own app:** a price the reader can't see, or letters typed in the price field | The result never reads as a clean MX$0; it says a price is missing, which item, and asks for it. Letters are not a price. |
+| C3 | **Realistic constraint:** Persona 1 (Rocío) reads with big font. Text at 150% and 200% on a 390/320 px phone (WCAG 1.4.4, 1.4.10), plus axe-core and keyboard | No page scrolls sideways; nothing is cut off; 0 axe violations; the exception picker is labelled, reachable by Tab and changeable by keyboard. |
+| T14 | **Test the process I built** (Week 15 content process) | Given an unsupported store claim, the checking step blocks it before anything is rendered or published. |
+
 ## 11. Results (Nov 29)
 
-**Red → green.** The regression tests were committed failing first (`282dbc3`, 9 of 10 red), then the fix made them pass. **50 tests** pass now (38 from earlier weeks + 12 for this week); `tsc`, ESLint and the production build are clean.
+**Red → green.** The regression tests were committed failing first (`282dbc3`, 9 of 10 red), then the fix made them pass. **58 tests** pass now (38 from earlier weeks + 20 for this week: 12 for the false zero, 4 for the content process, 4 for check 2); `tsc`, ESLint and the production build are clean.
 
 | # | Result |
 |---|---|
@@ -167,13 +176,62 @@ If this works, the rule table stops being "one window per store" and becomes wha
 | T11 | **Pass, live, both stores** (deploy 1, `d85270c`). On beforeyoupay.xyz: fictional sample → store "El Palacio de Hierro", first item renamed "Traje de baño completo", both items at full price, code removed → **MX$3,817 at risk**, *"El Palacio de Hierro takes no returns on swimwear"* ([result](w16/t11_live_palacio_result.png), [rule card](w16/t11_live_palacio_rule.png), [item](w16/t11_live_palacio_item.png)). Store changed to "Zara", item to "Pack 3 bóxers algodón" → **MX$3,817 at risk**, *"Zara México takes no returns on underwear"* ([result](w16/t11_live_zara_result.png), [rule card](w16/t11_live_zara_rule.png)). Before the fix, the same full-price items gave MX$0 (reproduced on the deployed engine, section 1). |
 | T12 | **Worst confusion found and fixed.** Synthetic Diego read "Confirmed final sale" as the discounted shirt and planned to keep the full-price swim trunks' tags on, the item Palacio never takes back. The headline rows now name each item and its reason. Deploy 2, `36f540e`. Details: [`PERSONA_W16.md`](PERSONA_W16.md). |
 | T13 | **Pass.** No horizontal scroll at 390 px; no page errors; 13 of 13 end-to-end checks. |
+| T14 | **Failed first, then fixed.** See 11c. |
 
-**Commits this week:** `cbdb358` packet · `282dbc3` red tests · `e3d564c` engine fix · `478b86d` checker UI · `d85270c` rule desk (**deploy 1**) · `36f540e` persona fix (**deploy 2**) · docs.
+### 11b. The three checks: expected vs actual
+
+| Check | Expected | Actual | Result |
+|---|---|---|---|
+| **C1 · Core task, fresh browser** (cloud browser, signed out, no history, 500 px wide; Nov 29, live) | Sample answers in one screen, no account | **MX$6,565 at risk**, both jackets named with "discounted: final sale", one next step, "Simulated" label on top. No sign-in asked. ([screen](w16/check1_live_fresh_sample.png)) | **Pass** |
+| **C2 · Safe failure** (synthetic cart on the live site: sample → store "El Palacio de Hierro", "Traje de baño completo" at full price, code removed = MX$3,817; then the swimsuit's price field cleared, as if the reader couldn't see it, or typed as "abc") | Never a clean MX$0; say a price is missing, which item, and ask for it | **Before (deploy 3):** cleared price → big green **MX$0**, the swimsuit listed under "Confirmed final sale MX$0", no flag ([screen](w16/check2_live_before_empty.png)). "abc" became **0**, and the next step told her to "add a screenshot of the rest of your cart", which was wrong ([screen](w16/check2_live_before_letters.png)). "1.290,00" was read as **MX$1.29**. The reader's own `paidPrice: null` takes the same path, so a real screenshot can trigger it. **A third door to the false zero.** | **Fail → fixed** |
+| C2 rerun (deploys 4 and 5, live) | same | Headline **MX$0 +** in amber, "Plus 1 item with no price, not counted yet", the row says "no price yet", first warning **No price for "Traje de baño completo"** with the next step "type the price you'll pay"; letters leave the field empty; "1.290,00" → **MX$1,290**. Deploy 4's rerun still found one warning title saying "MX$0:"; deploy 5 made every amount that leaves out an unpriced item read "MX$0 +". ([card](w16/check2_live_after_empty.png), [warnings](w16/check2_live_after_flags.png)) | **Pass** |
+| **C3 · Big text** (Rocío; text 150% at 390 px and 200% at 320 px; /product, /rules, /about) | No sideways scroll, nothing cut off | **Before:** every page **539 px wide at 150%** and **718 px at 200%** on a 390/320 px phone: the header and footer links couldn't wrap, the headline rows were a fixed two-column grid, rule-desk cards had unbreakable words, and the sticky header covered half the screen ([log](w16/check3_bigtext_before.txt)). | **Fail → fixed** |
+| C3 rerun (deploy 6, live) | same | All three pages **390 px wide at 100/150/200%**, checked on the live site in a real browser (the desktop app's built-in browser on my Mac) ([log](w16/check3_live_deploy6.txt), [local log](w16/check3_bigtext_after.txt), [150% and 200%](w16/check3_bigtext_after.png)). At normal size the screen is pixel-identical except the header no longer sticks on phones. The /about table scrolls inside its own box, which WCAG allows for data tables. | **Pass** |
+| C3 · axe-core + keyboard (390 px) | 0 violations, picker usable by keyboard | **Before:** 2 serious violation types (`definition-list`, `dlitem`), introduced by my own persona fix to the headline rows ([before](w16/a11y_before.txt)). **After** `2690e84`: 0 on /product (before upload and with the result and "What we read" open), /rules and /about; picker labelled, reached by Tab, typing "None" changes it (headline MX$1,032) ([after](w16/a11y_after.txt)). | **Fail → fixed** |
+
+**The most consequential failure** stays the Blueprint's false MX$0, fixed and re-run live in both stores (T11). Check 2 found a third door to the same zero (a missing price), so it got the same treatment: red tests first (`fe7730b`), fix (`d457700`, deploy 4), live rerun, a leftover found and fixed (`de798d9`, deploy 5), rerun.
+
+### 11c. Testing the process I built (Week 15 content process)
+
+The Week 15 process publishes rule-desk cards and messages from data, and a content check (`lintPiece`) runs before anything is rendered. I gave it unsupported claims, **only inside a test file** (`tests/process.test.ts`); nothing was rendered or published.
+
+| # | Draft given to the process | Expected | Actual before (`5231e39`) | After (`8e4a772`) |
+|---|---|---|---|---|
+| P1 | Zara card: "Discounted items: Returnable for 30 days, like everything else" (Zara's page doesn't say) | Blocked | **Passed the check** | Blocked: *unsupported claim* |
+| P2 | Same claim inside a message's text: "Zara México takes back sale items within 30 days" | Blocked | **Passed** | Blocked |
+| P3 | "Zara México gives you 60 days" (the row says 30) | Blocked | **Passed** | Blocked |
+| P4 | A supported sentence, and the six real pieces | Pass | Pass | Pass |
+
+**Why it failed:** the Week 15 check only looked at banned words, length and dates. It never compared what a piece *says about a store* with that store's row. **The correction:** `checkClaims` reads any sentence that names a store and makes a return claim (discounted items, number of days) and checks it against the row; a mismatch blocks the piece. Same test rerun: 4 of 4 pass, and the real pieces still pass.
+
+### 11d. Shadow clause (final)
+
+**What harm could this product cause at scale?** At scale, Before You Pay sits at the moment of payment for many buyers at once. Three harms are possible: (1) **a false "safe" repeated across thousands of carts**: one wrong rule row or one missing exception, like this week's, would steer many people into purchases they can't undo, and they'd trust it more because it looks precise; (2) **a quiet tilt toward stores**: if a store paid for placement, "low risk" labels would drift toward whoever pays; (3) **data**: carts reveal sizes, bodies, budgets and spending habits.
+
+**What in the design prevents it:**
+- **Doubt counts as risk, never as zero.** An excluded category, an item we can't classify, a rule nobody re-read in 30 days, or a price we couldn't read all show as at risk, not confirmed, or "MX$0 +", never as a clean zero. Each has a regression test that failed before its fix.
+- **The AI only reads.** Gemini returns fields; deterministic, tested code decides the number. Every field is editable by the buyer.
+- **The store's own words, with the date they were read,** on every warning and card, from one row. The content process now blocks claims the row doesn't support (11c).
+- **No store pays, ever.** The buyer pays (MX$15 a check); no affiliate links; paying never changes the answer (stated on the checker, the pricing page and the deck).
+- **Data:** the screenshot is never stored; saving is opt-in and behind sign-in; Supabase Row Level Security means each user reads only their own rows; anonymous tables are insert-only; the Gemini key lives only in Netlify's server environment.
+- **If I stop:** the 30-day rule makes the product degrade toward "not confirmed", never toward "safe" (section 12).
+
+### 11e. Defense deck
+
+Five slides on **beforeyoupay.xyz/about** (need → product → users → price → next step), live since deploy 3 (`7443ffa`). The users slide says what the evidence is and isn't: attention, not demand yet.
+
+### 11f. Security pass (unchanged floor, re-checked Nov 29)
+
+No secrets in the repo (the Gemini key is only in Netlify's environment); `.env*` is ignored. No new table and no new personal data this week. Inputs: prices are parsed to numbers or "no price" (check 2), item names are matched as text and rendered as text (a store name typed as markup shows as plain text), quantities are clamped to 1–50, and everything saved still passes `toRow()` limits plus the database's CHECK constraints. RLS unchanged: users see only their own saved checks; anonymous tables are insert-only.
+
+**Commits this week:** `cbdb358` packet · `282dbc3` red tests · `e3d564c` engine fix · `478b86d` checker UI · `d85270c` rule desk (**deploy 1**) · `36f540e` persona fix (**deploy 2**) · `e841476` docs · `5231e39` red process test · `8e4a772` process fix · `2690e84` accessibility fix · `7443ffa` defense deck (**deploy 3**) · `fe7730b` red check-2 tests · `d457700` missing-price fix (**deploy 4**) · `de798d9` leftover from the rerun (**deploy 5**) · `3f80784` big-text fix (**deploy 6**) · docs. Six production deploys, each one shipped a fix that was re-run live.
 
 **Known limits, written down:**
 - Word matching misses names it doesn't know ("Set Palmeras" read as *apparel* is matched to nothing and follows the normal rule). The buyer can mark it; an item read as *other* already counts as not confirmed. A real buyer's names will tell me which words are missing.
 - Pasting a store's whole exceptions sentence ("No se aceptan devoluciones en trajes de baño…") is still read by the old keyword reader as "no returns at all", which over-reports risk. Less harmful than a zero; left for later.
 - Zara's underwear exception has a carve-out (Kids' tops, bodysuits and vests in their packaging). The engine counts all underwear as final sale, which can over-report for kids' items.
+- A price typed as "0" is taken as a real zero (a gift item). Only an empty field or letters count as "no price".
+- On phones the header no longer sticks to the top (at big text it covered the result). The links are one scroll up.
 
 ## 12. Continuity, tracked separately
 

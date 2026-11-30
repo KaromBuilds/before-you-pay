@@ -94,8 +94,15 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
   // 00. Week 16 check 2 (safe failure): a price the reader couldn't see, or letters typed in the price field, used to
   // count as zero with no flag, so a one-item cart read "MX$0 at risk". The number above is incomplete: say so first.
   const unpriced = ex.items.filter((i) => i.paidPrice == null);
-  // An amount that leaves out an item with no price is a floor, so it reads "MX$0 +", never a clean figure.
-  const amtOf = (ps: ItemRisk[]) => mxn(sum(ps)) + (ps.some((p) => unpriced.some((i) => i.id === p.itemId)) ? " +" : "");
+  // An amount that leaves out an item with no price is never printed as a clean figure, and never as "MX$0"
+  // (persona test, Rocío: "MX$0 +" next to her swimsuit read as "I lose nothing").
+  const amtOf = (ps: ItemRisk[], lead = true) => {
+    const s = sum(ps), miss = ps.some((p) => unpriced.some((i) => i.id === p.itemId));
+    if (!miss) return mxn(s);
+    if (s > 0) return `${mxn(s)} + a price we couldn't read`;
+    return lead ? "Price not read" : "an item whose price we couldn't read";
+  };
+  const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
   if (unpriced.length) {
     const one = unpriced.length === 1;
     flags.push({
@@ -103,7 +110,7 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
       level: "high",
       title: one ? `No price for “${unpriced[0].name || "an item"}”` : `No price for ${unpriced.length} items`,
       detail: `We couldn't read what you'll pay for ${one ? "it" : "them"}, so ${one ? "its" : "their"} money isn't counted in the number above. Your real risk may be higher.`,
-      nextStep: "Open “What we read” below and type the price you'll pay.",
+      nextStep: "Type the price you'll pay in the box under the amount at the top.",
     });
   }
 
@@ -162,7 +169,7 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
     flags.push({
       id: "unclassified",
       level: "high",
-      title: `Return not confirmed for ${amtOf(unclassified)}: we can't tell what ${unclassified.length === 1 ? `“${nameOf(unclassified[0].itemId)}” is` : `${unclassified.length} items are`}`,
+      title: `Return not confirmed for ${amtOf(unclassified, false)}: we can't tell what ${unclassified.length === 1 ? `“${nameOf(unclassified[0].itemId)}” is` : `${unclassified.length} items are`}`,
       detail: `${store} takes no returns on some categories (${exceptions.map((e) => e.label).join(", ")}). We couldn't match ${unclassified.length === 1 ? "this item" : "these items"} to any of them, so the money counts as at risk, not protected.`,
       nextStep: "Open “What we read” below and set “Store exception” for that item.",
     });
@@ -175,7 +182,7 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
       id: "stale-rule",
       level: "high",
       title: `${store}'s rule hasn't been re-checked in ${age} days`,
-      detail: `We last read it on ${readOn(rule.checkedAt)}. A rule nobody has re-read in ${STALE_DAYS} days isn't treated as returnable, so ${amtOf(staled)} counts as at risk, not protected.`,
+      detail: `We last read it on ${readOn(rule.checkedAt)}. A rule nobody has re-read in ${STALE_DAYS} days isn't treated as returnable, so ${amtOf(staled, false)} counts as at risk, not protected.`,
       nextStep: rule.sourceUrl
         ? `Open ${store}'s return page and check it still takes returns before paying.`
         : `Find ${store}'s return policy and paste it below before paying.`,
@@ -189,7 +196,7 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
     flags.push({
       id: "final-sale",
       level: "high",
-      title: `${amtOf(ruleFinal)} is final sale`,
+      title: `${cap(amtOf(ruleFinal, false))} is final sale`,
       detail: `${store}'s own words say ${n === 1 ? "this item can't" : `these ${n} items can't`} be returned. If the size fails, you keep ${n === 1 ? "it" : "them"}.`,
       nextStep: "Compare the store's size chart in centimeters with a garment you own before paying.",
     });
@@ -202,7 +209,7 @@ export function analyze(ex: Extraction, rule: ReturnRule): Result {
     flags.push({
       id: "not-confirmed",
       level: "high",
-      title: `Return not confirmed for ${amtOf(ruleUnknown)}`,
+      title: `Return not confirmed for ${amtOf(ruleUnknown, false)}`,
       detail: anyDiscounted
         ? `We couldn't find ${store}'s rule for discounted items, so this money counts as at risk, not protected.`
         : `We couldn't find ${store}'s return rule, so this money counts as at risk, not protected.`,

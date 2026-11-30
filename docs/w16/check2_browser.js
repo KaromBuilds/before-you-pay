@@ -1,0 +1,71 @@
+const puppeteer = require("/home/claude/w15/tools/node_modules/puppeteer-core");
+const OUT = "/home/claude/w16/e2e/";
+const results = [];
+const check = (name, ok, extra = "") => results.push(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " · " + extra : ""}`);
+(async () => {
+  const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--disable-gpu", "--hide-scrollbars"] });
+  const p = await b.newPage();
+  await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await p.setRequestInterception(true);
+  p.on("request", (r) => (r.url().includes("supabase.co") ? r.respond({ status: 201, body: "" }) : r.continue()));
+  const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto("http://localhost:3016/product?sample=1", { waitUntil: "networkidle0" });
+  await p.waitForFunction(() => document.body.innerText.includes("at risk if the size fails"));
+  const bigNum = () => p.$eval("[data-headline]", (e) => e.textContent);
+  check("sample unchanged", (await bigNum()) === "MX$6,565", await bigNum());
+  // open "What we read"
+  await p.evaluate(() => { const d = [...document.querySelectorAll("details")].find((x) => x.innerText.includes("What we read")); d.open = true; });
+  const setField = async (sel, idx, value) => {
+    await p.evaluate((sel, idx, value) => {
+      const el = document.querySelectorAll(sel)[idx];
+      const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, "value").set.call(el, value);
+      el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+    }, sel, idx, value);
+    await new Promise((r) => setTimeout(r, 150));
+  };
+  const labelInput = async (label, idx, value, tag = "input") => {
+    const i = await p.evaluate((label, tag) => [...document.querySelectorAll("label")].filter((l) => l.textContent.trim().startsWith(label)).map((l) => [...document.querySelectorAll(tag)].indexOf(l.querySelector(tag))), label, tag);
+    await setField(tag, i[idx], value);
+  };
+  await labelInput("Store", 0, "El Palacio de Hierro");
+  await labelInput("Item", 0, "Traje de baño completo");
+  await labelInput("Before discount", 0, "3817");
+  await labelInput("Before discount", 1, "2748");
+  await p.evaluate(() => [...document.querySelectorAll("button")].find((x) => (x.getAttribute("aria-label") || "").startsWith("Remove code")).click());
+  await new Promise((r) => setTimeout(r, 300));
+  check("start: Palacio swimsuit at risk", (await bigNum()) === "MX$3,817", await bigNum());
+  const state = async () => p.evaluate(() => {
+    const big = document.querySelector("[data-headline]");
+    const card = big.closest("div.rounded-2xl, section, div");
+    return { num: big.textContent, cls: big.className, text: document.body.innerText };
+  });
+  await labelInput("Price you pay", 0, "abc");
+  let s1 = await state();
+  const field = await p.evaluate(() => [...document.querySelectorAll("label")].find((l) => l.textContent.trim().startsWith("Price you pay")).querySelector("input").value);
+  check("letters are not a price of zero (field stays empty)", field === "", JSON.stringify(field));
+  check("headline is not green", !/text-ok/.test(s1.cls), s1.cls.match(/text-\w+/g).join(" "));
+  check("headline never shows MX$0 for an unread price", s1.num === "Price not read", JSON.stringify(s1.num));
+  check("row marks the item with no price", /price not read/.test(s1.text));
+  check("headline says an item has no price", /\+ “Traje de baño completo”: we couldn’t read its price, so it isn’t counted yet/.test(s1.text));
+  check("first flag names the item", /No price for “Traje de baño completo”/.test(s1.text));
+  check("next step asks for the price", /Next step: Type the price you'll pay in the box under the amount at the top/.test(s1.text));
+  await p.screenshot({ path: OUT + "check2_after_letters.png", fullPage: false });
+  const card = await p.$("[data-headline]");
+  const box = await p.evaluate(() => { const r = document.querySelector("[data-headline]").closest(".border-warn, .border-risk, .border-ok").getBoundingClientRect(); return { x: r.x, y: r.y + window.scrollY, width: r.width, height: r.height }; });
+  await p.screenshot({ path: OUT + "check2_after_card.png", clip: box, captureBeyondViewport: true });
+  await labelInput("Price you pay", 0, "1");
+  const stillOpen = await p.evaluate(() => [...document.querySelectorAll("details")].find((x) => x.textContent.includes("What we read")).open);
+  check("panel stays open while typing the price", stillOpen);
+  const askBox = await p.evaluate(() => !![...document.querySelectorAll("label")].find((l) => l.textContent.startsWith("Price you’ll pay for")));
+  check("price box under the amount stays after typing", askBox);
+  const t3 = await p.evaluate(() => document.body.innerText);
+  check("no warning says MX$0 for the unread item (before typing)", !/MX\$0 \+:/.test(s1.text) && /Price not read: El Palacio de Hierro takes no returns on swimwear/.test(s1.text));
+  await labelInput("Price you pay", 0, "1.290,00");
+  check("decimal comma read as pesos", (await bigNum()) === "MX$1,290", await bigNum());
+  await labelInput("Price you pay", 0, "3817");
+  check("price back: MX$3,817", (await bigNum()) === "MX$3,817", await bigNum());
+  console.log(results.join("\n"));
+  console.log("page errors:", errs.length ? errs.join(" | ") : "none");
+  await b.close();
+})();

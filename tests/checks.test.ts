@@ -49,9 +49,9 @@ test("C2c · what a buyer types in the price field", () => {
   assert.equal(parseMoney("99999999"), null, "absurd amounts are refused");
 });
 
-test("C2d · no flag prints a clean amount that leaves out an item with no price", () => {
+test("C2d · no flag prints a clean amount, or MX$0, for an item with no price (persona test: Rocío)", () => {
   const r = analyze(cart([item("a", "Traje de baño completo", null), item("b", "Linen shirt", 900)]), palacio);
   const f = r.flags.find((x) => x.id === "exception-swimwear")!;
-  assert.match(f.title, /^MX\$0 \+: El Palacio de Hierro takes no returns on swimwear/);
-  assert.ok(!r.flags.some((x) => /MX\$0(?! \+)/.test(x.title)), "no title says MX$0 without the +");
+  assert.equal(f.title, "Price not read: El Palacio de Hierro takes no returns on swimwear");
+  assert.ok(!r.flags.some((x) => /MX\$0\b/.test(x.title + x.detail)), "no warning says MX$0 for an item whose price we couldn't read");
 });
