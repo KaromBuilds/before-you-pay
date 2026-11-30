@@ -45,6 +45,10 @@ Why 38 passing tests didn't catch it: the tests check my code against the rules 
 
 Built as an HTML/CSS phone frame in the app's own palette and rendered to PNG (`w16/mockup-w16.html`), the method used since Week 12. It shows the target: the Palacio swimsuit at full price now reads **MX$1,290 at risk**, with the store's own exception quoted, its check date, and one next step.
 
+**Image-generated version.** The same screen, described in words and generated with Canva's AI image generator (Nov 29): a large red "MX$1,290 · at risk if the size fails", the swimwear row, the Palacio warning with its next step, and the three decision buttons. AI text in images isn't exact, so the rendered mockup above is the one the build follows.
+
+![Image-generated mockup (Canva AI, thumbnail)](w16/mockup-w16-ai.png)
+
 ## 5. The flow (Mermaid)
 
 ### Flowchart: how one item gets its risk
@@ -174,7 +178,7 @@ If this works, the rule table stops being "one window per store" and becomes wha
 | T9 | **Pass.** Both stores' exceptions carry the store's words; the rule-desk cards show the same exceptions line as the row; the Zara card image was re-rendered from data (now with its source and "checked Nov 29, 2026"). |
 | T10 | **Pass.** Removing a misread code recalculates (end-to-end, local production build). |
 | T11 | **Pass, live, both stores** (deploy 1, `d85270c`). On beforeyoupay.xyz: fictional sample → store "El Palacio de Hierro", first item renamed "Traje de baño completo", both items at full price, code removed → **MX$3,817 at risk**, *"El Palacio de Hierro takes no returns on swimwear"* ([result](w16/t11_live_palacio_result.png), [rule card](w16/t11_live_palacio_rule.png), [item](w16/t11_live_palacio_item.png)). Store changed to "Zara", item to "Pack 3 bóxers algodón" → **MX$3,817 at risk**, *"Zara México takes no returns on underwear"* ([result](w16/t11_live_zara_result.png), [rule card](w16/t11_live_zara_rule.png)). Before the fix, the same full-price items gave MX$0 (reproduced on the deployed engine, section 1). |
-| T12 | **Worst confusion found and fixed.** Synthetic Diego read "Confirmed final sale" as the discounted shirt and planned to keep the full-price swim trunks' tags on, the item Palacio never takes back. The headline rows now name each item and its reason. Deploy 2, `36f540e`. Details: [`PERSONA_W16.md`](PERSONA_W16.md). |
+| T12 | **Two persona tests, both found a serious confusion, both fixed.** (1) Synthetic Diego read "Confirmed final sale" as the discounted shirt and planned to keep the full-price swim trunks' tags on; the headline rows now name each item and its reason (deploy 2, `36f540e`). (2) **In a fresh chat**, synthetic Rocío (big text) read "Confirmed final sale … MX$0 +" next to her swimsuit as "I lose nothing"; an unread price now never prints as MX$0, the "+" is explained, and the price box sits under the amount (deploy 7, `e066302`). A second fresh chat re-ran it: that confusion is gone; what's left is a partial headline read as the whole answer (next fix, held by the hosting budget). Details: [`PERSONA_W16.md`](PERSONA_W16.md). |
 | T13 | **Pass.** No horizontal scroll at 390 px; no page errors; 13 of 13 end-to-end checks. |
 | T14 | **Failed first, then fixed.** See 11c. |
 
@@ -224,7 +228,7 @@ Five slides on **beforeyoupay.xyz/about** (need → product → users → price 
 
 No secrets in the repo (the Gemini key is only in Netlify's environment); `.env*` is ignored. No new table and no new personal data this week. Inputs: prices are parsed to numbers or "no price" (check 2), item names are matched as text and rendered as text (a store name typed as markup shows as plain text), quantities are clamped to 1–50, and everything saved still passes `toRow()` limits plus the database's CHECK constraints. RLS unchanged: users see only their own saved checks; anonymous tables are insert-only.
 
-**Commits this week:** `cbdb358` packet · `282dbc3` red tests · `e3d564c` engine fix · `478b86d` checker UI · `d85270c` rule desk (**deploy 1**) · `36f540e` persona fix (**deploy 2**) · `e841476` docs · `5231e39` red process test · `8e4a772` process fix · `2690e84` accessibility fix · `7443ffa` defense deck (**deploy 3**) · `fe7730b` red check-2 tests · `d457700` missing-price fix (**deploy 4**) · `de798d9` leftover from the rerun (**deploy 5**) · `3f80784` big-text fix (**deploy 6**) · docs. Six production deploys, each one shipped a fix that was re-run live.
+**Commits this week:** `cbdb358` packet · `282dbc3` red tests · `e3d564c` engine fix · `478b86d` checker UI · `d85270c` rule desk (**deploy 1**) · `36f540e` persona fix (**deploy 2**) · `e841476` docs · `5231e39` red process test · `8e4a772` process fix · `2690e84` accessibility fix · `7443ffa` defense deck (**deploy 3**) · `fe7730b` red check-2 tests · `d457700` missing-price fix (**deploy 4**) · `de798d9` leftover from the rerun (**deploy 5**) · `3f80784` big-text fix (**deploy 6**) · `e066302` fresh-chat persona fix (**deploy 7**) · docs. Seven production deploys, each one shipped a fix that was re-run live. No eighth: the free Netlify plan is near its monthly limit (section 12).
 
 **Known limits, written down:**
 - Word matching misses names it doesn't know ("Set Palmeras" read as *apparel* is matched to nothing and follows the normal rule). The buyer can mark it; an item read as *other* already counts as not confirmed. A real buyer's names will tell me which words are missing.
@@ -240,3 +244,4 @@ Kept in its own log, [`w16/CONTINUITY.md`](w16/CONTINUITY.md), as the Blueprint 
 - **Hosting:** Netlify free plan (Vercel paused until Dec 11); domain bought with auto-renew **off**; Supabase free projects pause after a week of low activity. Each one has a stop condition and a visible effect written down.
 - **Rules:** Zara read Nov 29, Palacio Nov 24 (its page refuses automated reads). The new 30-day rule means that if nobody reads them again, the checker degrades to "not confirmed" on Dec 25 (Palacio) and Dec 30 (Zara). It degrades toward risk, never toward zero.
 - **Sales vs upkeep:** 1 pack sold in total against an estimated ~2 a month just to keep three rules read. Still uncertain, as the Blueprint says; what would change it is 2+ paid packs in December, or a pause during the December sales.
+- **Hosting became the binding constraint on Nov 29:** 17 production deploys since the move to Netlify ≈ 255 of 300 free credits. Deploys are on hold until the balance is read from the dashboard; the next persona fix waits. Hardening a product costs deploys, and on a free plan the deploys are the budget.

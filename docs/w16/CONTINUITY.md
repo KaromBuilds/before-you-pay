@@ -6,13 +6,15 @@
 
 | Piece | Plan | Status on Nov 29 | What stops it | What the buyer sees if it stops |
 |---|---|---|---|---|
-| Hosting | Netlify, free plan (300 credits a month; a production deploy costs 15) | Live on beforeyoupay.xyz. Deploys this week: `d85270c`, `36f540e` | Credits run out, or a plan change | Netlify's "site not available" page: no check at all |
+| Hosting | Netlify, free plan (300 credits a month; a production deploy costs 15) | Live on beforeyoupay.xyz. Deploys this week: `d85270c`, `36f540e`, `7443ffa`, `d457700`, `de798d9`, `3f80784`, `e066302` (7) | Credits run out, or a plan change | Netlify's "site not available" page: no check at all |
 | Old hosting | Vercel, team `karombuilds` | **Paused Nov 11 to Dec 11** (another project on the same account used the quota). Not serving the domain | — | Already happened once, in Buen Fin week; the move to Netlify is why the site is up |
 | Domain | beforeyoupay.xyz, bought on Vercel, **auto-renew off** | Registered Nov 2026 | Expires after one year if nobody renews it | The domain stops resolving; links sent on WhatsApp die |
 | Database | Supabase, free plan (project "semestre") | Active | Free projects are paused after a week with too little database activity; Supabase emails a warning about a week before | Checking still works (the engine runs in the browser), but saved history, pack codes, the anonymous log and store requests fail with "That didn't go through" |
 | Reader | Gemini Flash-Lite, free tier key in Netlify's environment | Working | Quota or a model retirement (a model 404 already broke First Ledger in Week 9) | "The reader is busy…" (Week 15 fix); the fictional sample still works |
 
 **Credits I can't see from here:** Netlify's usage page needs the founder's sign-in. Deploys are counted from the git log (docs-only commits use `[skip netlify]`); the credit balance should be read from the Netlify dashboard and written here.
+
+**Nov 29, evening: the hosting budget became the binding constraint.** Counting from the move to Netlify (Nov 13): 6 deploys that day, 1 on Nov 14, 3 in Week 15 and 7 in Week 16 = **17 production deploys ≈ 255 of 300 credits** if the cycle started Nov 13, before any traffic cost. One more deploy could push the site into Netlify's "site not available" page during grading week. **Decision: no more production deploys until the balance is read from the dashboard or the cycle resets.** The next product fix found by the persona re-run (the headline should say "so far" when a price is missing) is written down in the decisions log, not shipped. This is the "hosting performance" evidence the Blueprint said could change priorities: the next fix is known, and the venture can't afford to ship it this week on the free plan.
 
 ## 2. Who keeps the rules true
 

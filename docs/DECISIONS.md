@@ -103,5 +103,17 @@
 - **Deploys:** `d85270c` (fix) and `36f540e` (persona fix: headline rows name the item and the reason). Live re-run passed in both stores.
 - **Continuity:** own log in `docs/w16/CONTINUITY.md` (hosting, domain auto-renew off, Supabase pausing, rule read dates, sales vs upkeep).
 
+## Week 16 · Session 2 (2026-11-29) — The three checks, the process test, the defense deck
+- **Ship instructions arrived after the first build.** Gaps against them: three checks with expected vs actual, testing the Week 15 process, the final shadow clause, the five-slide deck on /about, a fresh-chat persona test, an image-generated mockup. Added to the packet's test plan (C1–C3, T14) before writing the fixes.
+- **Process test** (`5231e39` red, `8e4a772` fix): the Week 15 content check let three unsupported store claims through. It now compares any store claim with the rule row (`checkClaims`). Nothing false was rendered or published.
+- **Accessibility** (`2690e84`): my persona fix had made the headline rows invalid definition-list markup (2 serious axe violations). Fixed to 0.
+- **Defense deck** (`7443ffa`, deploy 3): need → product → users → price → next step, on /about.
+- **Check 2, safe failure** (`fe7730b` red, `d457700` deploy 4, `de798d9` deploy 5): a price the reader can't see, or letters typed in the price field, gave a green MX$0. A third door to the same false zero. Now flagged first, never counted as zero; "1.290,00" reads as MX$1,290. The live rerun after deploy 4 still found "MX$0:" in one warning, fixed in deploy 5.
+- **Check 3, big text** (`3f80784`, deploy 6): at 150% text every page was 539 px wide on a 390 px phone. Header, footer and headline rows now wrap; the header stops sticking on phones. Verified live at 100/150/200%.
+- **Fresh-chat persona test** (Rocío, synthetic): she read "Confirmed final sale MX$0 +" next to her swimsuit as "I lose nothing". Fix (`e066302`, deploy 7): an unread price never prints as MX$0; the headline names the item and why; its price box sits under the amount. Re-run in a new fresh chat.
+- **Persona re-run** (new fresh chat, same Rocío, deploy 7 screens): the "MX$0 next to my swimsuit" misreading is gone, and she most likely types the price because the box names her swimsuit. The worst confusion moved: a skimmer can still take "MX$349 +" as the whole answer. Next fix: the headline says "MX$349 so far · swimsuit not counted yet".
+- **Hosting budget stops the next deploy.** 17 production deploys since the move to Netlify ≈ 255 of 300 free credits. No more deploys until the balance is read from the dashboard (continuity log). The "so far" fix waits; it's wording only.
+- **Decision kept:** no new features. Every change this session either fixes a reproduced failure or moves an existing field to where the failure happened.
+
 ## Tomorrow's first move
-- Read the Netlify credit balance into the continuity log, then re-read Palacio's page by hand before Dec 24 so it doesn't age out during the December sales.
+- Read the Netlify credit balance into the continuity log (seven deploys this week). If there's room, ship the "so far" headline as the only deploy of the week; if not, wait for the cycle to reset. Then re-read Palacio's page by hand before Dec 24 so it doesn't age out during the December sales.
