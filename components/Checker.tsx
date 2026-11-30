@@ -402,7 +402,7 @@ export default function Checker() {
             <div className="flex items-start gap-4">
               {preview && <img src={preview} alt="Your checkout screenshot" className="h-24 w-16 shrink-0 rounded-md border border-line object-cover" />}
               <div className="min-w-0 flex-1">
-                <p className={`text-4xl font-extrabold tracking-tight ${result.moneyAtRisk > 0 ? "text-risk" : result.unpriced > 0 ? "text-warn" : "text-ok"}`}>{mxn(result.moneyAtRisk)}{result.unpriced > 0 && " +"}</p>
+                <p data-headline className={`text-[length:min(2.25rem,12vw)] leading-[1.11] font-extrabold tracking-tight ${result.moneyAtRisk > 0 ? "text-risk" : result.unpriced > 0 ? "text-warn" : "text-ok"}`}>{mxn(result.moneyAtRisk)}{result.unpriced > 0 && " +"}</p>
                 <p className="text-sm text-mute">at risk if the size fails</p>
                 {result.unpriced > 0 && (
                   <p className="mt-1 text-sm font-semibold text-warn">
@@ -419,11 +419,11 @@ export default function Checker() {
                 const hit = result.perItem.filter((p) => p.returnable === r);
                 const noPrice = (id: string) => ex.items.find((i) => i.id === id)?.paidPrice == null;
                 return (
-                  <div key={r} className="grid grid-cols-[1fr_auto] py-1.5">
+                  <div key={r} className="flex flex-wrap justify-between gap-x-3 py-1.5">
                     <dt>{label}</dt>
                     <dd className="font-bold">{mxn(amt)}{hit.some((p) => noPrice(p.itemId)) && " +"}</dd>
                     {hit.length > 0 && (
-                      <dd className="col-span-2"><ul className="mt-0.5 space-y-0.5 text-xs text-mute">
+                      <dd className="basis-full"><ul className="mt-0.5 space-y-0.5 text-xs text-mute">
                         {hit.slice(0, 3).map((p) => (
                           <li key={p.itemId}>
                             <span className="font-semibold text-ink">{ex.items.find((i) => i.id === p.itemId)?.name || "Item"}</span> · {shortWhy(p, rule)}
@@ -437,9 +437,9 @@ export default function Checker() {
                 );
               })}
               {result.unread > 0 && (
-                <div className="flex justify-between py-1.5 text-warn"><dt>Not read from your screenshot yet</dt><dd className="font-bold">{mxn(result.unread)}</dd></div>
+                <div className="flex flex-wrap justify-between gap-x-3 py-1.5 text-warn"><dt>Not read from your screenshot yet</dt><dd className="font-bold">{mxn(result.unread)}</dd></div>
               )}
-              <div className="flex justify-between py-1.5 text-mute">
+              <div className="flex flex-wrap justify-between gap-x-3 py-1.5 text-mute">
                 <dt>You’d pay {result.amountPaidSource !== "unknown" && <span className="text-xs">({result.amountPaidSource})</span>}</dt>
                 <dd>{result.amountPaid != null ? mxn(result.amountPaid) : "not visible"}</dd>
               </div>
@@ -583,8 +583,8 @@ export default function Checker() {
                 const risk = result.perItem.find((p) => p.itemId === it.id)!;
                 return (
                   <div key={it.id} className="rounded-xl border border-line bg-paper p-3">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="text-mute">{risk.discounted ? "discounted" : "full price"} · {mxn(risk.amount)}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-mute">{risk.discounted ? "discounted" : "full price"} · {it.paidPrice == null ? "no price yet" : mxn(risk.amount)}</span>
                       <Pill r={risk.returnable} />
                     </div>
                     {whyText(risk, rule) && (

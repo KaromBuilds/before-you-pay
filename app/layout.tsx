@@ -14,12 +14,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className="min-h-screen font-sans antialiased">
-        <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
+        <header className="z-20 border-b border-line bg-white/95 backdrop-blur sm:sticky sm:top-0">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:gap-3">
             <Link href="/" className="whitespace-nowrap text-base font-extrabold tracking-tight text-navy sm:text-lg">
               Before You Pay
             </Link>
-            <nav className="flex items-center gap-2.5 text-sm sm:gap-5">
+            <nav className="flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1 text-sm sm:gap-x-5">
               <Link href="/product" className="font-semibold text-navy hover:underline">Check</Link>
               <Link href="/rules" className="text-mute hover:text-navy">Rules</Link>
               <Link href="/pricing" className="text-mute hover:text-navy">Pricing</Link>
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="border-t border-line bg-white pb-16">
           <div className="mx-auto flex max-w-3xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-mute">
             <span>No store pays us. No affiliate links. We never recommend a product.</span>
-            <span className="flex gap-3">
+            <span className="flex flex-wrap gap-x-3 gap-y-1">
               <Link href="/rules" className="hover:text-navy">Rules</Link>
               <Link href="/pricing" className="hover:text-navy">Pricing</Link>
               <Link href="/simulator" className="hover:text-navy">Simulator</Link>

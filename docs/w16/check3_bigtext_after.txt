@@ -1,0 +1,9 @@
+PASS 390px · text 100% · /product?sample=1 · headline MX$6,565
+PASS 390px · text 100% · /rules
+PASS 390px · text 100% · /about
+PASS 390px · text 150% · /product?sample=1 · headline MX$6,565
+PASS 390px · text 150% · /rules
+PASS 390px · text 150% · /about
+PASS 320px · text 200% · /product?sample=1 · headline MX$6,565
+PASS 320px · text 200% · /rules
+PASS 320px · text 200% · /about · 1 data table scrolls inside its own box

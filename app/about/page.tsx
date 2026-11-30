@@ -129,7 +129,8 @@ export default function About() {
           <b>Why the ratio holds.</b> A check is worth about (chance the size fails) × (pesos she can’t get back). With a{" "}
           {Math.round(F.pSizeFails.value * 100)}% proxy{T("A")}:
         </p>
-        <table className="mt-2 w-full text-left text-sm">
+        <div className="mt-2 overflow-x-auto">
+        <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase text-mute"><tr><th className="py-1">Pesos at risk on the cart</th><th className="py-1">Expected loss avoided</th><th className="py-1">Ratio at {money(PRICE_PER_CHECK)}</th></tr></thead>
           <tbody className="divide-y divide-line">
             {MEMO_ROWS.map(([label, v]) => (
@@ -141,6 +142,7 @@ export default function About() {
             ))}
           </tbody>
         </table>
+        </div>
         <p className="mt-2">
           It holds from <b>{money(tenToOneThreshold(PRICE_PER_CHECK))}</b> at risk. At {money(25)} a check (what one payer said she’d pay) the average
           Hot Fashion order falls to {ratio(tenToOneRatio(F.hotFashionOrder.value, 25))}, which is why the price stays at {money(PRICE_PER_CHECK)}.

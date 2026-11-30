@@ -113,9 +113,9 @@ function PieceCard({ piece: p, src, highlighted }: { piece: Piece; src: Src; hig
   return (
     <article
       id={p.id}
-      className={`scroll-mt-20 rounded-2xl border bg-white p-5 ${highlighted ? "border-navy ring-2 ring-navy/20" : "border-line"}`}
+      className={`scroll-mt-20 rounded-2xl border bg-white p-5 [overflow-wrap:anywhere] ${highlighted ? "border-navy ring-2 ring-navy/20" : "border-line"}`}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-warn">{tag}</span>
         <span className="flex items-center gap-2">
           {p.fictional && <span className="rounded bg-paper px-2 py-0.5 text-xs font-semibold text-mute">Fictional</span>}
@@ -203,8 +203,8 @@ function PieceCard({ piece: p, src, highlighted }: { piece: Piece; src: Src; hig
 function SketchCard({ piece: p }: { piece: Piece }) {
   const tag = SERIES.find((s) => s.id === p.series)!.tag;
   return (
-    <article id={p.id} className="rounded-2xl border border-dashed border-line bg-paper/60 p-5 text-mute">
-      <div className="flex items-center justify-between gap-2">
+    <article id={p.id} className="rounded-2xl border border-dashed border-line bg-paper/60 p-5 text-mute [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wider">{tag}</span>
         <span className="rounded border border-line px-2 py-0.5 text-xs font-semibold">Sketch · coming next</span>
       </div>

@@ -1,0 +1,9 @@
+PASS 390px · text 100% · /product?sample=1 · headline MX$6,565
+PASS 390px · text 100% · /rules
+PASS 390px · text 100% · /about
+FAIL 390px · text 150% · /product?sample=1 · headline MX$6,565 · {"over":true,"clipped":[],"scrollBoxes":0,"out":[],"headline":"MX$6,565","sw":539,"iw":539}
+FAIL 390px · text 150% · /rules · {"over":true,"clipped":[],"scrollBoxes":0,"out":[],"headline":null,"sw":539,"iw":539}
+FAIL 390px · text 150% · /about · {"over":true,"clipped":[],"scrollBoxes":0,"out":[],"headline":null,"sw":539,"iw":539}
+FAIL 320px · text 200% · /product?sample=1 · headline MX$6,565 · {"over":true,"clipped":[],"scrollBoxes":0,"out":["DD.font-bold:MX$6,565","DD.col-span-2:Hooded Thermal Puffer Jac","UL.mt-0.5 space-y-0.5 text-xs tex:Hooded Thermal Puffer Jac","LI.:Hooded Thermal Puffer Jac","SPAN.font-semibold text-ink:Hooded Thermal Puffer Jac"],"headline":"MX$6,565","sw":718,"iw":718}
+FAIL 320px · text 200% · /rules · {"over":true,"clipped":[],"scrollBoxes":0,"out":["ARTICLE.scroll-mt-20 rounded-2xl borde:WHAT THE STORE SAYS\nImage","ARTICLE.rounded-2xl border border-dash:WHAT THE STORE SAYS\nSketc","ARTICLE.scroll-mt-20 rounded-2xl borde:YOUR FIVE DAYS\nWhatsApp m","DIV.flex items-center justify-betw:YOUR FIVE DAYS\nWhatsApp m","SPAN.flex items-center gap-2:WhatsApp message"],"headline":null,"sw":718,"iw":718}
+FAIL 320px · text 200% · /about · {"over":true,"clipped":[],"scrollBoxes":0,"out":["TABLE.mt-2 w-full text-left text-sm:PESOS AT RISK ON THE CART","THEAD.text-xs uppercase text-mute:PESOS AT RISK ON THE CART","TR.:PESOS AT RISK ON THE CART","TH.py-1:EXPECTED LOSS AVOIDED","TH.py-1:RATIO AT MX$15"],"headline":null,"sw":718,"iw":718}
