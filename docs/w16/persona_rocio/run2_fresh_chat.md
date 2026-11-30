@@ -1,0 +1,24 @@
+**SIMULATED PERSONA TEST — synthetic user, not a real person.** Run 2, a new fresh chat, deploy 7 screens. Report as returned, translated into English.
+
+| # | Screen | What Rocío sees and thinks | What she does | Confusion |
+|---|---|---|---|---|
+| 1 | Her bag screenshot | She sees "Tu bolsa", the $1,639 total and **Pagar**. She doesn't notice the black notice covering half the swimsuit price. "It's the usual notice. I know the swimsuit costs 1,290." | Opens beforeyoupay.xyz | none |
+| 2 | Site opens | She reads the big "Check before you pay", then the green line: "No account… free. Ah, free and no account, OK." "Sign in", "Pricing" and "Plans" make her wary: "Will they charge me later?" There's no clear button. The dashed box is the only upload target, and the phone-shortcut lines and two "fictional" links are noise. She might tap "Try the fictional sample" thinking it's the button. | Taps the dashed box and picks her screenshot | mild |
+| 3 | Result (first view) | Her eye goes to the huge red **"MX$349 +"**. "349? That's the T-shirt… so I'm only risking 349, the swimsuit is fine." The "+" means nothing to her. The orange English line ("we couldn't read its price… Type it below") is slow going, and she half-gets "type it". She reads "Confirmed final sale" as "confirmed sale", which sounds like a good thing. The first line on screen is "Free check this month: used. Plans": "The free one's used, now they want money." | Most likely types 1290, because the peach box names *her* swimsuit. There's a real chance she stops at the red 349, decides "no big deal" and pays. | **serious** |
+| 4 | Scroll: "What's pushing this purchase" | She'd only scroll if the top confused her. "What's pushing me?" The heading means nothing to her. The Spanish quote "Artículos sin cambios ni devoluciones: Trajes de baño" is the first thing she fully understands: "Ah, the swimsuit can't be returned!" But "compare the size chart… with one you own" puzzles her: "A chart of mine? I don't have one." "Buy anyway, my call" looks like a pay button. She's afraid it will charge her, even though "We never place an order" sits just above it. | Avoids the buttons. Maybe scrolls a little more. | mild |
+| 5 | Return rule | She sees green **"returnable"** under "Full-price items": "Mine is full price… so it can be returned?" Then the red "Exceptions: No returns on swimwear" contradicts it. She gets "swim" from "swimwear". "Advertised" sounds like advertising. She skims the long grey paragraph and only notices the phone number. | Skims, stops scrolling | mild |
+| 6 | What we read | Text boxes and dropdowns: "apparel", "Store exception: Auto: swimwear (matched by name)". "Do I have to fill all this in?" The empty "Price you pay (MXN) not visible" box might get a second 1290. "final sale" is still jargon to her. | Feels like paperwork. Would quit here if she hadn't already typed. | mild |
+| 7 | Further down | More form, then the footer "No store pays us. No affiliate links." She doesn't know "affiliate", so the reassurance is lost. "Pricing" appears again. | Scrolls back up or closes | mild |
+| 8 | After typing 1290 | Big red **MX$1,639**, the same as her total. "All of it? I could lose all 1,639?" The swimsuit line now reads MX$1,290 "takes no returns", which is clear. She reads the T-shirt's "Return not confirmed" as "it can't be returned". So she treats both items as non-returnable and misses the "the store doesn't say" difference. The next step about a size chart "in centimeters with one you own" still loses her. | Goes back to Palacio to check sizes, or buys knowing the swimsuit is final | mild |
+
+## 1. Worst confusion
+
+**Screen 3, the headline "MX$349 +" / "at risk if the size fails."** The only item with a certain loss (the no-returns swimsuit) is left out of the big number. All that signals it is a small "+" and an orange English sentence below. Rocío skims with big text, and the red number is the answer to the question she came with ("how much could I lose?"). She will plausibly believe she risks only $349 on the sale T-shirt and that the swimsuit is safe, which is the opposite of the truth. The top line on the same screen, "Free check this month: used. Plans", adds a hint that she's being sold something, and that pushes her to leave before reading further.
+
+## 2. Does she understand the main answer?
+
+Only if she types the swimsuit price. Then she knows about $1,639 is at risk and that the swimsuit can't be returned, mostly thanks to the store's Spanish quote. She still misreads why the T-shirt counts. If she doesn't type, she leaves believing $349.
+
+## 3. One change
+
+When a price is missing, don't show a partial number as the headline. Make the big red line say **"MX$349 so far · swimsuit not counted yet"** and move the price box directly under it. Then the red number can't be read as the full answer.

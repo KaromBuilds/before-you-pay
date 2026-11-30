@@ -1,0 +1,25 @@
+**SIMULATED PERSONA TEST — synthetic user, not a real person.** Run 1, deploy 6 screens. Report as returned by the fresh chat, translated into English.
+
+Persona: Rocío Hernández, 51, from Chalco. She shops on her phone with large text, reads English slowly, and doesn't trust new apps.
+
+| # | Screen | What Rocío sees and thinks | What she does | Confusion |
+|---|---|---|---|---|
+| 0 | rocio-cart.png (her bag) | "It's all there: the size 14 swimsuit and my son's T-shirt. The little black notice covered the price, but I know it's $1,290." | Uploads it as it is. She doesn't think the hidden price matters. | none |
+| 1 | s1_upload | Her eye goes first to the big "Check before you pay" heading, then the "Sign in" button and "Pricing". "All in English… 'Pricing', 'Plans', '1 full check a month is free'… are they going to charge me?" The green "No account needed" keeps her from leaving. There's no Spanish "Upload" button, so she taps the dashed box. | Taps the dashed box and picks her screenshot. Ignores "Sign in". | mild (one more selling sign and she'd leave) |
+| 2 | s2_result | First she sees the huge red "MX$349 +". "349… that's my son's T-shirt. That's what I'm risking." Then she sees "Confirmed final sale … MX$0 +" next to "Traje de baño completo": "Zero? Ah, if the swimsuit doesn't fit I don't lose anything. Good." She doesn't know "final sale", so she takes $0 to mean safe. She reads the "+" as "plus something" but not what. The orange "Plus 1 item with no price" is too slow to read. She also notices "Free check this month: used · Plans" above the card: "the free one's already used up." | Most likely result: she feels reassured and goes to pay. If she obeys "Next step: Open 'What we read' below", she has to scroll because she can't see it. She might tap "+ Add another screenshot" thinking that fixes it. | **serious** |
+| 3 | s3_warnings | The title "What's pushing this purchase" reads to her like "who's pushing me? do they want to sell me something?" In card 2 the Spanish quote "Artículos sin cambios ni devoluciones: Trajes de baño" jumps out. It's the first thing she fully understands: "They don't take it back!" But the card's own heading says "MX$0 +": "So they won't take it back but I lose zero?" Card 3 asks her to search Palacio's return page for "rebaja". She has never opened a return page, so she skips it. "Buy anyway, my call": "does that button buy it?" | Keeps scrolling only because "What we read" still hasn't appeared. Won't open the store's page. | serious |
+| 4 | s4_more | Green "returnable" sits under "Full-price items": "my swimsuit is full price, so it can be returned." The red "Exceptions" box (swimwear) says the opposite. She skips the long grey English paragraph. At the bottom she finally finds "What we read: 2 items". | Scrolls into "What we read". | mild–serious |
+| 5 | s5_what_we_read | She sees a form. The red "final sale" plus "El Palacio de Hierro takes no returns on swimwear" is clear. Two boxes are empty: "Paid (MXN) not visible" and "Before discount not visible". "Paid? I haven't paid yet…" She guesses and types 1290, and doesn't know whether to fill "Before discount" too. "apparel" and "Store exception: Auto…" mean nothing to her. | Types 1290, maybe in both boxes. | serious |
+| 6 | s6_what_we_read_2 | There's no "Done" or recalculate button and no new number, only the footer. "That's it? Where does it say how much I lose?" The screens don't show whether the top number changed. Any answer is three or four screens up. | She would have to scroll up to find the result, which is her own reason to quit. She closes the site and pays. | serious |
+
+## 1. Worst confusion
+
+**The result card's swimsuit row: "Confirmed final sale … MX$0 +".** A "$0" next to her own swimsuit, on the first screen, tells a skimmer that it costs her nothing. She doesn't know "final sale". The "+" means nothing to her. The headline "MX$349" equals her son's shirt price, which backs up the misreading: "the shirt is the only risk." She ends up believing the full-price swimsuit is the safe item. It is the opposite: Palacio takes no returns on swimwear, so if size 14 is wrong she loses all $1,290. Her habit of ordering "two sizes just in case" would cost twice that. The only screen text that corrects her is the Spanish quote in card 2, below the fold, and even that card's heading repeats "MX$0 +".
+
+## 2. Does she understand the main answer?
+
+No. She leaves thinking she risks about $349 (the shirt) and nothing on the swimsuit. She never sees $1,290 shown as money at risk, and she reads the "+" as decoration or "plus something", not as "plus a price we couldn't read".
+
+## 3. One change
+
+On the result card, never print "MX$0" for an item whose price wasn't read. Show the row as **"No returns · price not read → type it here"**, with the "Paid" box right there inside the result card instead of three screens down in "What we read". Change the headline to **"MX$349 + the swimsuit's price (we couldn't read it)"** so the "+" is explained where it appears.

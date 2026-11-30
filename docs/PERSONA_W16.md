@@ -59,6 +59,8 @@ Same cart, same instruction. Diego reads the first row and sees the trunks' name
 
 ### Run 1 (deploy 6): what the fresh chat reported
 
+Full report: [`run1_fresh_chat.md`](w16/persona_rocio/run1_fresh_chat.md) (appendix of this PDF). Summary:
+
 | # | Screen | Rocío (synthetic) | Confusion |
 |---|---|---|---|
 | 1 | Upload | All English; "Pricing" and "Plans" feel like a charge, but "No account needed" keeps her. Taps the dashed box. | mild |
@@ -82,6 +84,8 @@ Same cart, same instruction. Diego reads the first row and sees the trunks' name
 Live on beforeyoupay.xyz after deploy 7: [result card with an unread price](w16/persona_rocio/live_deploy7.png).
 
 ### Run 2 (deploy 7): a new fresh chat, same persona, same cart
+
+Full report: [`run2_fresh_chat.md`](w16/persona_rocio/run2_fresh_chat.md) (appendix). Summary:
 
 | # | Screen | Rocío (synthetic) | Confusion |
 |---|---|---|---|
