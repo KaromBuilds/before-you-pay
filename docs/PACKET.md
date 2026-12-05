@@ -90,8 +90,7 @@ No new Blueprint this week (Team Bending: one Demo Circle). The conditions that 
 | W17-6 | New pages never use the banned promise words | No "safe," "will fit," "guaranteed," "risk-free," "no risk" | Pass |
 | Suite | All earlier tests (W12–W16) | Still pass | **65 / 65 pass** |
 | Layout | Dashboard and Docs at 390 px and 1280 px (production build) | No sideways scroll | 390 / 1280: scroll width = viewport |
-
-Live checks after the deploy are in section 10.
+| Live | Same pages on beforeyoupay.xyz after the deploy | Dashboard numbers, Docs sections, About deck + memo + shadow clause, footer links | **Pass** (Dec 5, read from the live domain) |
 
 ## 9. Security floor (re-checked Dec 5)
 
@@ -99,7 +98,7 @@ No secrets in the repo: the Gemini key lives only in Netlify's environment; the 
 
 ## 10. Deploy and continuity
 
-One production deploy for the whole week (Netlify free plan, 15 credits a deploy, near its monthly limit since Week 16). Docs-only commits use `[skip netlify]`.
+One production deploy for the whole week: commit `c68a137`, pushed Dec 5 after reading the balance in Netlify's dashboard (**79 credits available**, billing period Nov 13 – Dec 12; a deploy costs 15, so about 64 remain). Live on beforeyoupay.xyz the same afternoon: `/dashboard` shows 6–8 · 2 · 1 · 0, `/docs` shows the build log, prompt library, the three roadmap builds and the security floor, and `/about` shows the deck, the 10:1 memo and the shadow clause. Docs-only commits use `[skip netlify]`.
 
 Continuity, unchanged from [`w16/CONTINUITY.md`](w16/CONTINUITY.md): Palacio's rule must be re-read by hand by Dec 24 (it stops counting as returnable on Dec 25 if nobody does); Zara by Dec 29; the domain's auto-renew is off; Vercel's pause on the old account ends Dec 11, but the domain now lives on Netlify.
 
