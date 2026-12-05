@@ -117,3 +117,14 @@
 
 ## Tomorrow's first move
 - Read the Netlify credit balance into the continuity log (seven deploys this week). If there's room, ship the "so far" headline as the only deploy of the week; if not, wait for the cycle to reset. Then re-read Palacio's page by hand before Dec 24 so it doesn't age out during the December sales.
+
+
+## Week 17 · Session 1 (2026-12-05) — Demo Day: one integrated venture
+- **No new feature.** The Business page asks to integrate home, product, pricing/simulator, about (10:1 memo, deck, shadow clause), demo, docs/prompt library/build log and a dashboard of honestly recorded activity. Missing on the site: Docs, Dashboard, and the shadow clause (it lived only in the W16 packet). Added as pages built from existing files; nothing typed twice.
+- **Dashboard** (`/dashboard`, `lib/activity.ts`): outreach, observed use, repeat use and willingness to pay in separate rows. Real people reached is a **range (6–8)** because the logs record roles, not names. Target 10, shown as below target. Pricing numbers are computed from `lib/evidence.ts` (test W17-2).
+- **Docs** (`/docs`): build log W10–W17, the prompt library (the reader prompt moved to `lib/prompts.ts` so the page shows the exact text the reader sends, test W17-5), persona instructions, V2 roadmap (`lib/roadmap.ts`, three builds each tied to a real person's pain, test W17-4), security floor.
+- **Shadow clause on `/about#shadow`**, condensed from the W16 packet's final version.
+- **Navigation:** Dashboard and Docs in the header (desktop) and footer; "Demo" (the fictional sample) in the footer. W17-1 failed on the W16 layout, passes now. 65/65 tests.
+- **Transfer:** the W15 rule-desk process run for a different audience (a gift received in the wrong size), checked with the same content check, not published (`docs/w17/transfer_check.ts`).
+- **Packet:** W16 packet archived to `docs/w16/`; the W17 packet is an index of existing evidence plus this week's integration.
+- **One production deploy** for the week, after reading the Netlify credit balance.
