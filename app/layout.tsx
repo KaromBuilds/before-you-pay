@@ -25,6 +25,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/pricing" className="text-mute hover:text-navy">Pricing</Link>
               <Link href="/history" className="hidden text-mute hover:text-navy sm:inline">History</Link>
               <Link href="/about" className="hidden text-mute hover:text-navy sm:inline">About</Link>
+              <Link href="/dashboard" className="hidden text-mute hover:text-navy sm:inline">Dashboard</Link>
+              <Link href="/docs" className="hidden text-mute hover:text-navy sm:inline">Docs</Link>
               <AuthButton />
             </nav>
           </div>
@@ -34,9 +36,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="mx-auto flex max-w-3xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-mute">
             <span>No store pays us. No affiliate links. We never recommend a product.</span>
             <span className="flex flex-wrap gap-x-3 gap-y-1">
+              <Link href="/product?sample=1" className="hover:text-navy">Demo</Link>
               <Link href="/rules" className="hover:text-navy">Rules</Link>
               <Link href="/pricing" className="hover:text-navy">Pricing</Link>
               <Link href="/simulator" className="hover:text-navy">Simulator</Link>
+              <Link href="/dashboard" className="hover:text-navy">Dashboard</Link>
+              <Link href="/docs" className="hover:text-navy">Docs</Link>
               <Link href="/history" className="hover:text-navy">History</Link>
               <Link href="/about" className="hover:text-navy">About</Link>
               <Link href="/privacy" className="hover:text-navy">Privacy</Link>

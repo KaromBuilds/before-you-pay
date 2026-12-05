@@ -2,6 +2,7 @@ import { BUSY_MESSAGE, isBusy } from "@/lib/busy";
 import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import type { Category, Extraction, Item } from "@/lib/types";
+import { READER_PROMPT as PROMPT } from "@/lib/prompts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -12,16 +13,6 @@ const MODELS = (process.env.GEMINI_MODELS || "gemini-3.5-flash-lite,gemini-3.8-f
 const MAX_BYTES = 4 * 1024 * 1024;
 const ALLOWED = new Set(["image/png", "image/jpeg", "image/webp"]);
 
-const PROMPT = `You read a screenshot of an online-store checkout or cart (Mexico, prices in MXN).
-Extract ONLY what is visible. Never guess. If a field is not visible, use null (or an empty list).
-- items: every product line. name, brand (only if visible in the name or page; else ""), size exactly as shown (else ""),
-  category (apparel, footwear, accessory, other), listPrice = crossed-out/original unit price, paidPrice = unit price actually charged,
-  qty, sizeHasCm = true only if the size is given in centimeters.
-- discountCodes: promo/discount codes shown.
-- shipping, total: numbers in MXN, no symbols.
-- returnTermsVisible: any return/exchange/refund wording visible, copied verbatim; else null.
-- pressureCues: urgency or scarcity text copied verbatim (e.g. "Only 2 left", countdown timers, "Ends today").
-- store: store name if visible (logo text, domain), else null.`;
 
 const schema = {
   type: Type.OBJECT,

@@ -49,7 +49,8 @@ const SLIDES: { n: number; title: string; body: React.ReactNode }[] = [
       <>
         A buyer on her phone about to pay for clothes online in Mexico, often in a sale with a guessed size. Evidence so far: two Week 13
         sessions with real carts; five Buen Fin offers (1 paid, 3 said yes without paying, 1 no); a Week 15 batch where 2 of 4 opened both pieces
-        and nobody checked a cart. Attention, not demand yet.
+        and nobody checked a cart. Attention, not demand yet.{" "}
+        <Link href="/dashboard" className="font-semibold underline">Every number on the dashboard</Link>.
       </>
     ),
   },
@@ -155,6 +156,22 @@ export default function About() {
           either: we can’t yet see whether a buyer who waited would have gotten the wrong size. One person has paid (MX$60, a classmate who had lost money the same way): a signal, not recurring demand. Until those are measured, this
           10:1 is a hypothesis, not a fact.
         </p>
+      </section>
+
+      <section id="shadow" aria-label="Shadow clause" className="mt-8 scroll-mt-20 rounded-2xl border border-line bg-white p-5">
+        <p className="text-xs font-semibold uppercase text-mute">Week 16 · final</p>
+        <h2 className="text-xl font-bold text-navy">Shadow clause</h2>
+        <p className="mt-2">
+          <b>What could this product harm at scale?</b> A false “nothing to lose” repeated across thousands of carts, a quiet tilt toward stores if
+          one ever paid, and data that reveals sizes, budgets and habits. <b>What prevents it:</b>
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li><b>Doubt counts as risk, never as zero.</b> Excluded items, unclassified items, unread prices and rules nobody re-read in 30 days are never a clean MX$0.</li>
+          <li><b>The AI only reads.</b> Tested code decides the number, and the buyer can edit every field.</li>
+          <li><b>The store’s own words,</b> with the date they were read, on every warning and card.</li>
+          <li><b>No store pays, ever.</b> No affiliate links, no placement, and paying never changes the answer.</li>
+          <li><b>Minimum data.</b> The screenshot is never stored; saving is optional, behind sign-in, and each person sees only their own rows.</li>
+        </ul>
       </section>
 
       <H>How the answer is made</H>
